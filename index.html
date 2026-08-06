@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InsertFuse | Project Page</title>
+  <meta name="description" content="InsertFuse: project homepage for the paper." />
+  <meta property="og:title" content="InsertFuse" />
+  <meta property="og:description" content="InsertFuse project page." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://insertfuse.github.io/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#">InsertFuse</a>
+      <nav class="nav">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="badge">Project Page</p>
+        <h1>InsertFuse</h1>
+        <p class="subtitle">
+          <!-- TODO: replace with the official paper title -->
+          Identity-preserving object insertion via fused reference conditioning
+        </p>
+
+        <p class="authors">
+          <!-- TODO: replace with real author names and links -->
+          <a href="#">Author One</a><sup>1</sup>,
+          <a href="#">Author Two</a><sup>1</sup>,
+          <a href="#">Author Three</a><sup>2</sup>
+        </p>
+        <p class="affiliations">
+          <sup>1</sup>Affiliation A &nbsp;&nbsp;
+          <sup>2</sup>Affiliation B
+        </p>
+
+        <div class="links">
+          <a class="btn" href="#" aria-disabled="true">Paper (coming soon)</a>
+          <a class="btn" href="#" aria-disabled="true">arXiv (coming soon)</a>
+          <a class="btn" href="#" aria-disabled="true">Code (coming soon)</a>
+          <a class="btn" href="#" aria-disabled="true">Demo (coming soon)</a>
+          <a class="btn btn-secondary" href="#bibtex">BibTeX</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="teaser">
+      <div class="container">
+        <div class="teaser-card">
+          <!-- TODO: replace with a teaser figure or video -->
+          <div class="placeholder-media">
+            <span>Teaser figure / video placeholder</span>
+            <small>Put assets in <code>assets/images/</code> or <code>assets/videos/</code></small>
+          </div>
+          <p class="caption">
+            InsertFuse inserts a reference object into a target scene while preserving identity and blending naturally with the background.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract" class="section">
+      <div class="container narrow">
+        <h2>Abstract</h2>
+        <p>
+          <!-- TODO: paste the paper abstract -->
+          Object insertion aims to place a reference object into a new scene with correct geometry, lighting, and identity. Existing diffusion-based editors often struggle to keep fine-grained identity cues while remaining faithful to the target context. InsertFuse addresses this by fusing reference features with scene-aware conditioning, enabling high-fidelity, identity-preserving insertion under diverse masks and layouts.
+        </p>
+      </div>
+    </section>
+
+    <section id="method" class="section alt">
+      <div class="container narrow">
+        <h2>Method Overview</h2>
+        <p>
+          <!-- TODO: expand with method description and architecture figure -->
+          InsertFuse combines a reference pathway and a scene pathway. The reference pathway extracts identity-sensitive features from the object image, while the scene pathway conditions on the background and insertion mask. A fusion module injects reference evidence into the generative backbone so that the model can complete the masked region with consistent appearance and plausible lighting.
+        </p>
+        <div class="placeholder-media compact">
+          <span>Architecture figure placeholder</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="section">
+      <div class="container">
+        <h2>Results</h2>
+        <p class="section-lead">
+          Qualitative comparisons and ablations will be added here.
+        </p>
+        <div class="grid-3">
+          <div class="result-card">
+            <div class="placeholder-media compact"><span>Result 1</span></div>
+            <p>Identity preservation under hard poses.</p>
+          </div>
+          <div class="result-card">
+            <div class="placeholder-media compact"><span>Result 2</span></div>
+            <p>Lighting-consistent insertion into complex scenes.</p>
+          </div>
+          <div class="result-card">
+            <div class="placeholder-media compact"><span>Result 3</span></div>
+            <p>Comparison against strong baselines.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="bibtex" class="section alt">
+      <div class="container narrow">
+        <h2>BibTeX</h2>
+        <div class="bibtex-wrap">
+          <button class="copy-btn" type="button" data-copy-target="bibtex-block">Copy</button>
+<pre id="bibtex-block"><code>@inproceedings{insertfuse2026,
+  title     = {InsertFuse},
+  author    = {Author One and Author Two and Author Three},
+  booktitle = {TODO},
+  year      = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        This page is for the InsertFuse project.
+        Template inspired by common academic project pages.
+      </p>
+      <p class="muted">
+        Hosted on GitHub Pages ·
+        <a href="https://github.com/insertfuse/insertfuse.github.io">Source</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
