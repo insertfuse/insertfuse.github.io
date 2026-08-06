@@ -1,9 +1,9 @@
 :root {
-  --primary: #7c3aed;
-  --primary-hover: #6d28d9;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
   --accent: #0ea5e9;
   --teal: #0f766e;
-  --ours: #f3e8ff;
+  --ours: #e8f4f8;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-light: #94a3b8;
@@ -47,7 +47,7 @@ body {
 }
 
 .insertfuse {
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 45%, #ec4899 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 50%, #0f766e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -192,13 +192,13 @@ body {
 /* ---------- Highlights / feature cards ---------- */
 .highlight-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr;
   gap: 16px;
   margin-top: 0.5rem;
 }
 
 .highlight-card {
-  padding: 1.4rem 1.45rem;
+  padding: 1.5rem 1.6rem 1.55rem;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -212,31 +212,129 @@ body {
   border-color: #bfdbfe;
 }
 
+.highlight-card .idea-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
 .highlight-card .icon-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
   background: linear-gradient(135deg, #dbeafe, #e0f2fe);
   color: var(--primary);
-  margin-bottom: 0.85rem;
   font-size: 1rem;
+  margin-bottom: 0;
+}
+
+.highlight-card .idea-title-wrap { min-width: 0; }
+
+.highlight-card .idea-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: #eff6ff;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  margin-bottom: 0.35rem;
 }
 
 .highlight-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.highlight-card p {
+  margin: 0 0 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.highlight-card p:last-child { margin-bottom: 0; }
+
+.formula-block {
+  margin: 0.15rem 0 0.85rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.formula-block .katex-display {
+  margin: 0.35rem 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.formula-block .katex {
+  font-size: 1.02em;
+}
+
+.formula-note {
+  margin: 0 !important;
+  font-size: 0.84rem !important;
+  color: var(--text-light) !important;
+  line-height: 1.55 !important;
+}
+
+.formula-note code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+  background: var(--bg-accent);
+  padding: 0.08em 0.32em;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+/* Two-column layout for TAGC / RBFM pair inside one card */
+.idea-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 0.15rem;
+}
+
+.idea-split-item {
+  padding: 0.85rem 0.95rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.idea-split-item h4 {
   margin: 0 0 0.45rem;
-  font-size: 1.05rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: var(--text-primary);
 }
 
-.highlight-card p {
+.idea-split-item .formula-block {
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.65rem 0.7rem;
+  background: var(--bg-primary);
+}
+
+.idea-split-item p {
   margin: 0;
+  font-size: 0.84rem;
   color: var(--text-secondary);
-  font-size: 0.92rem;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 /* ---------- Stats strip ---------- */
@@ -622,6 +720,7 @@ body {
 /* ---------- Responsive ---------- */
 @media screen and (max-width: 960px) {
   .highlight-grid { grid-template-columns: 1fr; }
+  .idea-split { grid-template-columns: 1fr; }
   .stats-strip { grid-template-columns: repeat(2, 1fr); }
   .method-steps { grid-template-columns: 1fr; }
   .result-tables { grid-template-columns: 1fr; }

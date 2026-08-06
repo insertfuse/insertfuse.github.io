@@ -32,8 +32,12 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <link rel="stylesheet" href="static/css/site.css">
 
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
   <script defer src="static/js/site.js"></script>
 </head>
 <body>
@@ -184,36 +188,143 @@
       <div class="has-text-centered">
         <h2 class="title is-3">Key Ideas</h2>
         <p class="section-lead">
-          Different insertion categories need different strategies. InsertFuse learns them as
-          specialists first, then consolidates into one student without joint-training interference.
+          Different insertion categories need different strategies. InsertFuse first learns
+          <strong>category specialists</strong>, then consolidates them into a <strong>single student</strong>
+          without the interference of direct joint training&mdash;while adding explicit spatial and
+          reference supervision.
         </p>
       </div>
 
       <div class="highlight-grid">
+
+        <!-- IOPD -->
         <div class="highlight-card">
-          <div class="icon-badge"><i class="fas fa-people-arrows"></i></div>
-          <h3>IOPD</h3>
+          <div class="idea-head">
+            <div class="icon-badge"><i class="fas fa-route"></i></div>
+            <div class="idea-title-wrap">
+              <span class="idea-tag">Core Framework</span>
+              <h3>Insertion On-Policy Distillation (IOPD)</h3>
+            </div>
+          </div>
           <p>
-            Insertion On-Policy Distillation consolidates category experts into a single student
-            by supervising at student-visited states, preserving specialized insertion policies.
+            Train one expert per category (accessory, animal, garment, object, human), freeze them,
+            and distill into a unified student on the <em>student's own</em> denoising trajectory.
+            The matched expert $E_{k(y)}$ provides Reference-CFG-enhanced velocity targets at
+            student-visited states $\widetilde{\mathbf{x}}_n^{S}$:
+          </p>
+          <div class="formula-block">
+            $$
+            \mathcal{L}_{\mathrm{IOPD}}
+            =
+            \mathbb{E}_{n}
+            \Big\|
+            \mathbf{v}_{S_{\theta}}\!\left(\widetilde{\mathbf{x}}_{n}^{S}, t_{n}\right)
+            -
+            \operatorname{sg}\!\big[
+            \mathbf{v}_{E_{k(y)}}^{\mathrm{ref}}\!\left(\widetilde{\mathbf{x}}_{n}^{S}, t_{n}\right)
+            \big]
+            \Big\|_{2}^{2}
+            $$
+          </div>
+          <p class="formula-note">
+            After distillation, only the single-branch student is kept&mdash;no expert routing or
+            extra null-reference pass at inference.
           </p>
         </div>
+
+        <!-- TAGC + RBFM -->
         <div class="highlight-card">
-          <div class="icon-badge"><i class="fas fa-border-all"></i></div>
-          <h3>TAGC + RBFM</h3>
+          <div class="idea-head">
+            <div class="icon-badge"><i class="fas fa-border-all"></i></div>
+            <div class="idea-title-wrap">
+              <span class="idea-tag">Spatial Control</span>
+              <h3>TAGC &amp; Region-Balanced Flow Matching</h3>
+            </div>
+          </div>
           <p>
-            Token-aligned mask geometry and region-balanced flow matching improve spatial
-            alignment and prevent background-dominated supervision.
+            Coarse mask concatenation and global flow-matching leave insertion geometry and small
+            regions under-supervised. We inject token-aligned geometry and rebalance regional losses:
+          </p>
+          <div class="idea-split">
+            <div class="idea-split-item">
+              <h4>TAGC geometry encoding</h4>
+              <div class="formula-block">
+                $$
+                \mathbf{G}(\mathbf{M})
+                =
+                \big[
+                  \mathbf{M},\;
+                  \tanh(D_{\mathbf{M}}/\tau),\;
+                  e^{-|D_{\mathbf{M}}|/\tau}
+                \big]
+                $$
+              </div>
+              <p>
+                Signed-distance geometry is encoded and residual-injected into both target and
+                context branches: $\widetilde{\mathbf{z}}=\mathbf{z}+\Delta\mathbf{z}^{\mathrm{geo}}$.
+              </p>
+            </div>
+            <div class="idea-split-item">
+              <h4>Region-Balanced FM</h4>
+              <div class="formula-block">
+                $$
+                \mathcal{L}_{\mathrm{RBFM}}
+                =
+                \mathbb{E}
+                \!\left[
+                  \frac{
+                    \lambda_{\mathrm{ins}}\,\ell_{\mathrm{ins}}
+                    +
+                    \lambda_{\mathrm{bg}}\,\ell_{\mathrm{bg}}
+                  }{
+                    \lambda_{\mathrm{ins}}+\lambda_{\mathrm{bg}}
+                  }
+                \right]
+                $$
+              </div>
+              <p>
+                $\ell_{\mathrm{ins}}$ / $\ell_{\mathrm{bg}}$ are area-normalized so supervision
+                does not scale with mask size ($\lambda_{\mathrm{ins}}{=}3$, $\lambda_{\mathrm{bg}}{=}1$).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference CFG -->
+        <div class="highlight-card">
+          <div class="idea-head">
+            <div class="icon-badge"><i class="fas fa-fingerprint"></i></div>
+            <div class="idea-title-wrap">
+              <span class="idea-tag">Reference Fidelity</span>
+              <h3>Reference Classifier-Free Guidance</h3>
+            </div>
+          </div>
+          <p>
+            Standard CFG drops text only and does not isolate the visual reference. Reference CFG
+            keeps the source scene and TAGC fixed, and amplifies the velocity gap induced solely by
+            the reference condition:
+          </p>
+          <div class="formula-block">
+            $$
+            \mathbf{v}_{k}^{\mathrm{ref}}
+            =
+            \mathbf{v}_{E_k}(\cdot\,;\,\varnothing)
+            +
+            s_r
+            \Big[
+              \mathbf{v}_{E_k}(\cdot\,;\,\mathbf{z}^{\mathrm{ref}})
+              -
+              \mathbf{v}_{E_k}(\cdot\,;\,\varnothing)
+            \Big]
+            $$
+          </div>
+          <p class="formula-note">
+            Experts train with reference dropout $p_{\mathrm{drop}}{=}0.2$; distillation uses
+            $s_r{=}4.0$. The student learns the enhanced policy and needs only a single
+            positive-reference prediction at inference.
           </p>
         </div>
-        <div class="highlight-card">
-          <div class="icon-badge"><i class="fas fa-fingerprint"></i></div>
-          <h3>Reference CFG</h3>
-          <p>
-            Isolates visual-reference guidance under fixed scene and geometry conditions;
-            IOPD distills the enhanced policy into a single-branch student at inference.
-          </p>
-        </div>
+
       </div>
     </div>
   </section>
