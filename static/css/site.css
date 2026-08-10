@@ -55,16 +55,24 @@ body {
 }
 
 .publication-venue {
-  margin: 0.5rem 0 1.75rem;
-  color: var(--text-primary);
-  font-size: 1.15rem;
-  font-weight: 700;
+  margin: 0.35rem 0 1.5rem;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  font-weight: 600;
   letter-spacing: 0.01em;
 }
 
 .publication-venue .venue-tag {
   color: var(--primary);
   font-weight: 800;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: var(--transition);
+}
+
+.publication-venue .venue-tag:hover {
+  color: var(--primary-hover);
+  border-bottom-color: var(--primary-hover);
 }
 
 .publication-authors {

@@ -6,20 +6,39 @@
 
   <meta name="title" content="InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion">
   <meta name="description" content="InsertFuse decouples category-specific expert learning from cross-category consolidation via Insertion On-Policy Distillation (IOPD), with TAGC, Region-Balanced Flow Matching, and Reference CFG for high-fidelity multi-category image insertion.">
-  <meta name="keywords" content="InsertFuse, image insertion, reference-guided insertion, on-policy distillation, IOPD, TAGC, flow matching, image editing">
+  <meta name="keywords" content="InsertFuse, image insertion, reference-guided insertion, on-policy distillation, IOPD, TAGC, flow matching, image editing, arXiv:2608.06490">
   <meta name="author" content="Guangzhao Li, Qingyan Wei, Huayu Zheng, Yige Zheng, Chaoyang Zhang, Jie Yang, Yunan Ding, Yan Tai, Siqi Luo, Xiaohong Liu">
+
+  <meta name="citation_title" content="InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion">
+  <meta name="citation_author" content="Li, Guangzhao">
+  <meta name="citation_author" content="Wei, Qingyan">
+  <meta name="citation_author" content="Zheng, Huayu">
+  <meta name="citation_author" content="Zheng, Yige">
+  <meta name="citation_author" content="Zhang, Chaoyang">
+  <meta name="citation_author" content="Yang, Jie">
+  <meta name="citation_author" content="Ding, Yunan">
+  <meta name="citation_author" content="Tai, Yan">
+  <meta name="citation_author" content="Luo, Siqi">
+  <meta name="citation_author" content="Liu, Xiaohong">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_arxiv_id" content="2608.06490">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2608.06490">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2608.06490">
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="InsertFuse: Multi-Category Reference-Guided Image Insertion">
-  <meta property="og:description" content="Unified multi-category insertion via IOPD, TAGC, Region-Balanced Flow Matching, and Reference CFG.">
+  <meta property="og:description" content="Unified multi-category insertion via IOPD, TAGC, Region-Balanced Flow Matching, and Reference CFG. arXiv:2608.06490">
   <meta property="og:url" content="https://insertfuse.github.io/">
   <meta property="og:image" content="https://insertfuse.github.io/static/images/qualitative.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="InsertFuse: Multi-Category Reference-Guided Image Insertion">
-  <meta name="twitter:description" content="Unified multi-category insertion via IOPD, TAGC, RBFM, and Reference CFG.">
+  <meta name="twitter:description" content="Unified multi-category insertion via IOPD, TAGC, RBFM, and Reference CFG. arXiv:2608.06490">
   <meta name="twitter:image" content="https://insertfuse.github.io/static/images/qualitative.jpg">
 
+  <link rel="canonical" href="https://insertfuse.github.io/">
   <title>InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion</title>
 
   <link rel="icon" href="data:,">
@@ -57,6 +76,10 @@
               Multi-Category Reference-Guided<br>
               Image Insertion
             </h1>
+            <p class="publication-venue">
+              arXiv preprint, 2026 &middot;
+              <a href="https://arxiv.org/abs/2608.06490" target="_blank" rel="noopener" class="venue-tag">arXiv:2608.06490</a>
+            </p>
 
             <div class="is-size-5 publication-authors">
               <span class="author-block">Guangzhao Li<sup>*1,2</sup>,</span>
@@ -84,19 +107,17 @@
             <div class="column has-text-centered">
               <div class="publication-links">
                 <span class="link-block">
-                  <a href="javascript:void(0)" role="button" aria-disabled="true"
-                     class="external-link button is-normal is-rounded is-dark is-static"
-                     title="Paper coming soon" onclick="return false;">
+                  <a href="https://arxiv.org/pdf/2608.06490" target="_blank" rel="noopener"
+                     class="external-link button is-normal is-rounded is-dark">
                     <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                    <span>Paper (Coming Soon)</span>
+                    <span>Paper</span>
                   </a>
                 </span>
                 <span class="link-block">
-                  <a href="javascript:void(0)" role="button" aria-disabled="true"
-                     class="external-link button is-normal is-rounded is-dark is-static"
-                     title="arXiv coming soon" onclick="return false;">
+                  <a href="https://arxiv.org/abs/2608.06490" target="_blank" rel="noopener"
+                     class="external-link button is-normal is-rounded is-dark">
                     <span class="icon"><i class="ai ai-arxiv"></i></span>
-                    <span>arXiv (Coming Soon)</span>
+                    <span>arXiv</span>
                   </a>
                 </span>
                 <span class="link-block">
@@ -143,10 +164,11 @@
               To improve spatial control, we propose <strong>Token-Aligned Geometry Conditioning
               (TAGC)</strong>, which maps mask-derived geometric cues to the visual token grid, and
               <strong>Region-Balanced Flow Matching</strong>, which separately normalizes prediction
-              errors inside and outside the insertion region. We further introduce
-              <strong>Reference CFG</strong> to isolate and strengthen the guidance induced by the
-              visual reference under fixed scene and geometry conditions, with IOPD transferring
-              this enhanced supervision into the unified student.
+              errors inside and outside the insertion region to prevent background-dominated and
+              scale-dependent supervision. We further introduce <strong>Reference CFG</strong> to
+              isolate and strengthen the guidance induced by the visual reference under fixed scene
+              and geometry conditions, with IOPD transferring this enhanced supervision into the
+              unified student.
             </p>
             <p>
               Extensive experiments on the public AnyInsertion benchmark and our multi-category
@@ -562,8 +584,10 @@
                    and Chaoyang Zhang and Jie Yang and Yunan Ding and Yan Tai
                    and Siqi Luo and Xiaohong Liu},
   year          = {2026},
-  note          = {arXiv preprint (coming soon)},
-  url           = {https://insertfuse.github.io}
+  eprint        = {2608.06490},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2608.06490}
 }</code></pre>
       </div>
     </div>
@@ -573,8 +597,9 @@
     <div class="container">
       <div class="content has-text-centered">
         <p>
-          <strong>InsertFuse</strong> project page.
-          Source available on
+          <strong>InsertFuse</strong> project page &middot;
+          <a href="https://arxiv.org/abs/2608.06490" target="_blank" rel="noopener">arXiv:2608.06490</a> &middot;
+          Source on
           <a href="https://github.com/insertfuse/insertfuse.github.io" target="_blank" rel="noopener">GitHub</a>.
         </p>
         <p>
