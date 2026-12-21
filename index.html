@@ -45,7 +45,7 @@
   <header>
     <a class="brand" href="#top">InsertFuse</a>
     <nav id="nav" aria-label="Page sections">
-      <a href="#examples">Gallery</a><a href="#video">Film</a><a href="#method">Method</a><a href="#results">Results</a><a href="#bibtex">Cite</a>
+      <a href="#video">Film</a><a href="#examples">Gallery</a><a href="#method">Method</a><a href="#results">Results</a><a href="#bibtex">Cite</a>
     </nav>
     <a class="pill paper" href="https://arxiv.org/pdf/2608.06490">Read paper <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
@@ -90,7 +90,7 @@
         <span class="reveal-label">Show mask</span>
       </button>
       <div class="hero-base">
-        <a class="explore" href="#transfer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>Explore</a>
+        <a class="explore" href="#video"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>Explore</a>
         <div class="reel" role="group" aria-label="Featured images">
           <button data-scene="cat" aria-label="Tabby cat in the woods" aria-pressed="true"><img src="static/gallery/cat-result.webp" alt=""></button>
           <button data-scene="puffer" aria-label="Light blue puffer jacket" aria-pressed="false"><img src="static/gallery/puffer-result.webp" alt=""></button>
@@ -100,6 +100,24 @@
         </div>
         <div class="scene-count"><span aria-live="polite" id="scene-name">Animal</span> <b id="scene-index">01</b> / 05</div>
         <button id="motion" aria-label="Pause animation"><svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10"/></svg></button>
+      </div>
+    </section>
+    <section id="video" class="film section" aria-labelledby="video-title">
+      <div class="video-heading">
+        <h2 id="video-title">The <em>film.</em></h2>
+        <span>1:00</span>
+      </div>
+      <video id="overview" controls playsinline preload="none" width="1920" height="1080"
+             poster="static/video/poster.webp?v=2" aria-labelledby="video-title">
+        <source src="static/video/InsertFuse.mp4?v=4" type="video/mp4">
+        <track kind="captions" src="static/video/overview.en.vtt?v=3" srclang="en" label="English">
+        <a href="static/video/InsertFuse.mp4?v=4">Watch the InsertFuse introduction</a>
+      </video>
+      <div class="chapters" role="group" aria-label="Video chapters">
+        <button data-start="0" aria-current="true"><span>0:00</span>Examples</button>
+        <button data-start="28"><span>0:28</span>Insertion model</button>
+        <button data-start="38"><span>0:38</span>Experts</button>
+        <button data-start="41"><span>0:41</span>Distillation</button>
       </div>
     </section>
     <section id="transfer" aria-label="Red plush toy insertion demonstration">
@@ -194,24 +212,6 @@
           <img src="static/gallery/anorak-result.webp" alt="Purple anorak" loading="lazy">
           <span><img loading="lazy" src="static/gallery/anorak-ref.webp" alt="">Garment <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </button>
-      </div>
-    </section>
-    <section id="video" class="film section" aria-labelledby="video-title">
-      <div class="video-heading">
-        <h2 id="video-title">The <em>film.</em></h2>
-        <span>1:00</span>
-      </div>
-      <video id="overview" controls playsinline preload="none" width="1920" height="1080"
-             poster="static/video/poster.webp?v=2" aria-labelledby="video-title">
-        <source src="static/video/InsertFuse.mp4?v=4" type="video/mp4">
-        <track kind="captions" src="static/video/overview.en.vtt?v=3" srclang="en" label="English">
-        <a href="static/video/InsertFuse.mp4?v=4">Watch the InsertFuse introduction</a>
-      </video>
-      <div class="chapters" role="group" aria-label="Video chapters">
-        <button data-start="0" aria-current="true"><span>0:00</span>Examples</button>
-        <button data-start="28"><span>0:28</span>Insertion model</button>
-        <button data-start="38"><span>0:38</span>Experts</button>
-        <button data-start="41"><span>0:41</span>Distillation</button>
       </div>
     </section>
 
