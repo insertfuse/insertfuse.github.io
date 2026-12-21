@@ -29,8 +29,7 @@ header, nav, .brand, .paper-link, .actions, .button, .controls, .controls button
 }
 header, footer, .cite { justify-content: space-between }
 header { height: 80px; border-bottom: 1px solid var(--line) }
-.brand { font-size: 21px; letter-spacing: -.055em; font-weight: 760; gap: 9px }
-.brand img { width: 30px }
+.brand { font-size: 21px; letter-spacing: -.055em; font-weight: 760 }
 nav, .paper-link { font-size: 14px; font-weight: 560; letter-spacing: -.02em }
 nav { gap: 36px; color: #434c5b }
 .paper-link { gap: 4px; margin-left: 64px }
@@ -164,8 +163,7 @@ body:has(dialog[open]) { overflow: hidden }
 }
 @media (max-width: 600px) {
   .wrap { width: 91% }
-  .brand { font-size: 17px; gap: 6px }
-  .brand img { width: 24px }
+  .brand { font-size: 17px }
   nav { gap: 15px; font-size: 13px }
   nav a[href="#ablation"], .paper-link { display: none }
   h1 { font-size: 16vw }
