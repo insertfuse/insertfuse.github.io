@@ -5,18 +5,18 @@
   const frame = stage.querySelector('.transfer-frame');
   const canvas = frame.querySelector('canvas');
   const ctx = canvas.getContext('2d');
-  const jacket = stage.querySelector('.jacket');
-  const scene = stage.querySelector('.model');
+  const toy = stage.querySelector('.toy');
+  const scene = stage.querySelector('.target-scene');
   const blank = stage.querySelector('.blank');
   const slider = stage.querySelector('input');
   const mask = new Image();
-  mask.src = 'static/gallery/puffer-mask.png';
+  mask.src = 'static/gallery/redtoy-mask.png';
   const manual = matchMedia('(prefers-reduced-motion: reduce), (max-height:540px)');
   const cap = v => Math.max(0,Math.min(v,1));
   const ease = v => v*v*(3-2*v);
   let width, height, running = false;
   const paths = [];
-  const colors = ['#ffe1a9','#f7fbff','#d6eaff','#a1d3ff','#8fb6df','#6792ba'];
+  const colors = ['#ffdd73','#fff1df','#ff8b82','#ff4d58','#fa284c','#c51243'];
   function sample(image, isMask) {
     const grid = document.createElement('canvas');
     const w = grid.width = 150;
@@ -27,7 +27,7 @@
     const points = [];
     for(let i=0;i<pixels.length;i+=4) {
       if (pixels[i+(isMask?0:3)]<128) continue;
-      points.push({x:(i/4%w)/w-.5, y:Math.floor(i/4/w)/h-.5, color:pixels[i]});
+      points.push({x:(i/4%w)/w-.5, y:Math.floor(i/4/w)/h-.5, color:pixels[i+1]>135 ? (pixels[i+2]>135 ? 1 : 0) : 5-Math.floor(pixels[i]/66)});
     }
     return points;
   }
@@ -44,8 +44,8 @@
       paint(1);
       return;
     }
-    const {offsetWidth:w, offsetHeight:h, offsetLeft:left, offsetTop:top} = jacket;
-    const start = sample(jacket,false);
+    const {offsetWidth:w, offsetHeight:h, offsetLeft:left, offsetTop:top} = toy;
+    const start = sample(toy,false);
     const end = sample(mask,true);
     const count = width<700?5600:13000;
     paths.length=0;
@@ -63,7 +63,7 @@
         offset: .21*Math.random()+.12*(.5-a.x)+.08*(.5+a.y),
         bend: (Math.random()-.5)*height*.20,
         r: .7+Math.random()*1.95,
-        color: Math.random()<.1?0:Math.max(1,Math.min(5,6-Math.floor(a.color/44)))
+        color: a.color
       });
     }
     paths.sort((a,b)=>a.color-b.color);
@@ -73,7 +73,7 @@
     slider.value=Math.round(t*100);
     slider.style.setProperty('--t',slider.value+'%');
     const finish=ease(cap((t-.66)/.24));
-    jacket.style.opacity=1-.75*ease(cap((t-.06)/.32))+.75*finish;
+    toy.style.opacity=1-.75*ease(cap((t-.06)/.32))+.75*finish;
     blank.style.opacity=finish===1?0:1;
     blank.style.clipPath='inset(0 0 0 '+finish*100+'%)';
     ctx.clearRect(0,0,width,height);
@@ -107,7 +107,7 @@
     if(!manual.matches)window.scrollTo(0,window.scrollY+stage.getBoundingClientRect().top+t*(stage.offsetHeight-height));
     paint(t);
   };
-  Promise.all([jacket,mask,...scene.querySelectorAll('img')].map(i=>i.decode())).then(()=>{
+  Promise.all([toy,mask,...scene.querySelectorAll('img')].map(i=>i.decode())).then(()=>{
     new ResizeObserver(resize).observe(frame);
     addEventListener('scroll',update,{passive:true});
     manual.addEventListener('change',resize);

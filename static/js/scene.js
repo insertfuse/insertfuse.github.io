@@ -121,8 +121,8 @@ function draw(dt) {
   for(let i=0;i<(width<=800?340:870);i++){
     const a=dust[i%dust.length], u=(a.seed+t*.046)%1;
     const small=width<=800;
-    const x=width*(small?-.12+.78*u:.21+.52*u);
-    const y=height*((small?.53:.81)-(small?.09:.24)*u+(small?.034:.066)*Math.sin(u*6.4+t*.62)+(.022+.12*(1-u))*a.spread*Math.sin(a.angle+t*.5));
+    const x=width*(small?-.12+.60*u:.23+.48*u);
+    const y=height*((small?.76:.95)-(small?.09:.32)*u+(small?.032:.054)*Math.sin(u*6.4+t*.62)+(.022+.12*(1-u))*a.spread*Math.sin(a.angle+t*.5));
     const r=.5+a.size*(.75+.6*Math.sin(a.angle+t*2));
     brush.globalAlpha=.52*Math.sin(Math.PI*u)*(.6+.4*Math.sin(t*3+a.angle));
     brush.drawImage(glow,x-r*6,y-r*6,r*12,r*12);
