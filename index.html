@@ -35,8 +35,8 @@
   <link rel="canonical" href="https://insertfuse.github.io/">
   <link rel="icon" href="static/mark.svg">
   <link rel="preload" as="font" href="static/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/site.css?v=3">
-  <script defer src="static/js/site.js?v=2"></script>
+  <link rel="stylesheet" href="static/css/site.css?v=4">
+  <script defer src="static/js/site.js?v=3"></script>
 </head>
 <body id="top">
   <header class="wrap">
@@ -61,9 +61,10 @@
         </div>
         <p class="notes">* Equal contribution &nbsp; · &nbsp; † Corresponding author</p>
         <div class="actions">
-          <a class="button primary" href="https://arxiv.org/pdf/2608.06490"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>Read paper</a>
+          <a class="button primary" href="https://arxiv.org/pdf/2608.06490"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>Paper</a>
           <a class="button" href="https://github.com/guangzhaoli/InsertFuse" title="InsertFuse inference code and examples"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Code</a>
-          <a class="button" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M9 6H3v7h6V6Zm0 7q0 5-5 6m17-13h-6v7h6V6Zm0 7q0 5-5 6"/></svg>BibTeX</a>
+          <a class="button" href="https://huggingface.co/guangzhaoli/InsertFuse" title="InsertFuse weights on Hugging Face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Weights</a>
+          <a class="button" href="#video" id="watch" aria-label="Play the 50-second introduction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg>Video</a>
         </div>
       </div>
       <div class="demo" id="examples" aria-label="Interactive examples from Figure 1">
@@ -103,6 +104,19 @@
         <button data-key="anorak" data-category="Garment" aria-pressed="false" aria-label="Garment · Purple anorak"><img src="static/gallery/anorak-result.webp" alt="Purple anorak"></button>
         <button data-key="darkdress" data-category="Human" aria-pressed="false" aria-label="Human · Woman in a candlelit room"><img src="static/gallery/darkdress-result.webp" alt="Woman in a candlelit room"></button>
       </div>
+    </section>
+
+    <section id="video" class="wrap section" aria-labelledby="video-title">
+      <div class="video-heading">
+        <h2 id="video-title">Video overview</h2>
+        <span>0:50</span>
+      </div>
+      <video id="overview" controls playsinline preload="none" width="1920" height="1080"
+             poster="static/video/poster.webp" aria-labelledby="video-title">
+        <source src="static/video/InsertFuse.mp4" type="video/mp4">
+        <track kind="captions" src="static/video/overview.en.vtt" srclang="en" label="English">
+        <a href="static/video/InsertFuse.mp4">Watch the InsertFuse introduction</a>
+      </video>
     </section>
 
     <section id="method" class="wrap section">

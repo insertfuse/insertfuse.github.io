@@ -61,7 +61,8 @@ sup { font-size: .69em; line-height: 0; margin-inline: 1px; font-weight: 600 }
 .affiliations, .notes { color: var(--muted); font-size: 12.5px }
 .affiliations { margin: 14px 0 9px; line-height: 1.76 }
 .affiliations sup { margin-right: 3px }
-.actions { gap: 12px; margin-top: 30px }
+.actions { gap: 10px; margin-top: 30px; flex-wrap: wrap }
+.actions .button { padding-inline: 15px }
 .button { gap: 9px; justify-content: center; font-weight: 590; font-size: 14px; padding: 11px 19px; border-radius: 10px; border: 1px solid #cdd3df }
 .button:hover, .controls button:hover { border-color: var(--blue) }
 .primary { color: white; background: var(--blue); border-color: var(--blue) }
@@ -190,10 +191,29 @@ body:has(dialog[open]) { overflow: hidden }
   footer { flex-wrap: wrap; gap: 8px }
   pre { font-size: 12px; padding: 16px }
 }
-@media (max-width: 420px), (min-width: 841px) and (max-width: 1010px) {
-  .actions { gap: 7px }
-  .actions .button { gap: 5px; padding-inline: 10px }
+.video-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 32px }
+.video-heading span { color: var(--muted); font-variant-numeric: tabular-nums }
+#overview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  max-height: 82vh;
+  object-fit: contain;
+  background: #10182c;
+  border-radius: 18px;
 }
-@media (max-width: 355px) {
+@media (min-width: 841px) and (max-width: 1180px) {
+  .actions { gap: 7px }
+  .actions .button { gap: 5px; padding-inline: 9px; font-size: 13px }
+}
+@media (max-width: 550px), (min-width: 841px) and (max-width: 970px) {
+  .actions { gap: 7px }
+  .actions .button { padding-inline: 12px }
   .actions .button svg { display: none }
+  .video-heading { margin-bottom: 20px }
+  #overview { border-radius: 10px }
+}
+@media (max-width: 365px) {
+  .actions .button { padding-inline: 9px; font-size: 12px }
 }

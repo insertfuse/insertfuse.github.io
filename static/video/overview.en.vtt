@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+[Instrumental music]
+InsertFuse · Reference-guided image insertion
+
+00:00:04.000 --> 00:00:06.550
+Select a standing dog in the reference photo.
+
+00:00:06.550 --> 00:00:09.000
+Mark the shape of a seated dog on a beach.
+
+00:00:09.000 --> 00:00:12.000
+The dog sits on the sand in the new pose.
+
+00:00:12.000 --> 00:00:16.000
+A blue jacket fits around the wearer's hands.
+
+00:00:16.000 --> 00:00:20.000
+Sunglasses follow the angle of a face.
+
+00:00:20.000 --> 00:00:24.000
+A drink can keeps its label in a new setting.
+
+00:00:24.000 --> 00:00:28.000
+A woman in a gold dress holds sparklers.
+
+00:00:28.000 --> 00:00:32.000
+Five category experts teach a single student
+through Insertion On-Policy Distillation.
+
+00:00:32.000 --> 00:00:36.000
+The matching expert sees the whole scene
+and guides the student's denoising steps.
+
+00:00:36.000 --> 00:00:42.000
+A grid illustrates how the student denoises
+only the tokens in the selected region.
+
+00:00:42.000 --> 00:00:46.000
+One model handles animals, people,
+garments, accessories and general objects.
+
+00:00:46.000 --> 00:00:50.000
+insertfuse.github.io
+[Music fades]

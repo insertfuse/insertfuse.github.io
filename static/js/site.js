@@ -80,3 +80,14 @@ copy.addEventListener('click', async () => {
   }
   setTimeout(() => { copy.textContent = 'Copy BibTeX'; }, 2200);
 });
+
+const overview = document.querySelector('#overview');
+document.querySelector('#watch').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  overview.scrollIntoView({block: 'center'});
+  overview.focus({preventScroll: true});
+  overview.play().catch(() => {
+    // Native controls remain available if the browser prevents playback.
+  });
+});
