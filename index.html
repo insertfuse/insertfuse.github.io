@@ -29,554 +29,196 @@
   <meta property="og:title" content="InsertFuse: Multi-Category Reference-Guided Image Insertion">
   <meta property="og:description" content="Unified multi-category insertion via IOPD, TAGC, Region-Balanced Flow Matching, and Reference CFG. arXiv:2608.06490">
   <meta property="og:url" content="https://insertfuse.github.io/">
-  <meta property="og:image" content="https://insertfuse.github.io/static/images/qualitative.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-
+  <meta property="og:image" content="https://insertfuse.github.io/static/gallery/dog-result.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="InsertFuse: Multi-Category Reference-Guided Image Insertion">
-  <meta name="twitter:description" content="Unified multi-category insertion via IOPD, TAGC, RBFM, and Reference CFG. arXiv:2608.06490">
-  <meta name="twitter:image" content="https://insertfuse.github.io/static/images/qualitative.jpg">
-
-  <link rel="canonical" href="https://insertfuse.github.io/">
   <title>InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion</title>
-
-  <link rel="icon" href="data:,">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <link rel="stylesheet" href="static/css/site.css">
-
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
-  <script defer src="static/js/site.js"></script>
+  <link rel="canonical" href="https://insertfuse.github.io/">
+  <link rel="icon" href="static/mark.svg">
+  <link rel="preload" as="font" href="static/fonts/inter.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/site.css?v=2">
+  <script defer src="static/js/site.js?v=2"></script>
 </head>
-<body>
-
-  <button class="scroll-to-top" type="button" aria-label="Scroll to top" title="Scroll to top">
-    <i class="fas fa-chevron-up"></i>
-  </button>
-
-  <!-- ========== Header ========== -->
-  <section class="hero publication-header">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">
-              <span class="insertfuse">InsertFuse</span>: A Unified Framework for<br>
-              Multi-Category Reference-Guided<br>
-              Image Insertion
-            </h1>
-            <p class="publication-venue">
-              arXiv preprint, 2026 &middot;
-              <a href="https://arxiv.org/abs/2608.06490" target="_blank" rel="noopener" class="venue-tag">arXiv:2608.06490</a>
-            </p>
-
-            <div class="is-size-5 publication-authors">
-              <span class="author-block">Guangzhao Li<sup>*1,2</sup>,</span>
-              <span class="author-block">Qingyan Wei<sup>*1</sup>,</span>
-              <span class="author-block">Huayu Zheng<sup>1</sup>,</span>
-              <span class="author-block">Yige Zheng<sup>1</sup>,</span>
-              <span class="author-block">Chaoyang Zhang<sup>2,4</sup>,</span>
-              <span class="author-block">Jie Yang<sup>2,5</sup>,</span>
-              <span class="author-block">Yunan Ding<sup>3</sup>,</span>
-              <span class="author-block">Yan Tai<sup>1</sup>,</span>
-              <span class="author-block">Siqi Luo<sup>1</sup>,</span>
-              <span class="author-block">Xiaohong Liu<sup>&dagger;1,2</sup></span>
-            </div>
-
-            <div class="is-size-6 publication-affiliations">
-              <span class="affil-block"><sup>1</sup>Shanghai Jiao Tong University</span>
-              <span class="affil-block"><sup>2</sup>Shanghai Innovation Institute</span>
-              <span class="affil-block"><sup>3</sup>The Hong Kong Polytechnic University</span>
-              <span class="affil-block"><sup>4</sup>Xi'an Jiaotong University</span>
-              <span class="affil-block"><sup>5</sup>Wuhan University</span>
-            </div>
-
-            <p class="eql-cntrb"><sup>*</sup>Equal contribution.&nbsp;&nbsp;<sup>&dagger;</sup>Corresponding author.</p>
-
-            <div class="column has-text-centered">
-              <div class="publication-links">
-                <span class="link-block">
-                  <a href="https://arxiv.org/pdf/2608.06490" target="_blank" rel="noopener"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                    <span>Paper</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="https://arxiv.org/abs/2608.06490" target="_blank" rel="noopener"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="ai ai-arxiv"></i></span>
-                    <span>arXiv</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="javascript:void(0)" role="button" aria-disabled="true"
-                     class="external-link button is-normal is-rounded is-dark is-static"
-                     title="Code coming soon" onclick="return false;">
-                    <span class="icon"><i class="fab fa-github"></i></span>
-                    <span>Code (Coming Soon)</span>
-                  </a>
-                </span>
-                <span class="link-block">
-                  <a href="#bibtex"
-                     class="external-link button is-normal is-rounded is-dark">
-                    <span class="icon"><i class="fas fa-quote-right"></i></span>
-                    <span>BibTeX</span>
-                  </a>
-                </span>
-              </div>
-            </div>
-          </div>
+<body id="top">
+  <header class="wrap">
+    <a href="#top" class="brand"><img src="static/mark.svg" width="30" height="30" alt="">InsertFuse</a>
+    <nav aria-label="Page sections">
+      <a href="#method">Method</a><a href="#results">Results</a><a href="#ablation">Ablations</a><a href="#bibtex">Citation</a>
+    </nav>
+    <a class="paper-link" href="https://arxiv.org/abs/2608.06490">arXiv <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </header>
+  <main>
+    <section class="wrap hero" aria-label="Project overview">
+      <div class="intro">
+        <h1>Insert<span>Fuse</span><small>A Unified Framework for <span>Multi-Category</span> <span>Reference-Guided</span> Image Insertion</small></h1>
+        <div class="authors">
+          <span>Guangzhao Li<sup>1,2*</sup></span> <span>Qingyan Wei<sup>1*</sup></span> <span>Huayu Zheng<sup>1</sup></span>
+          <span>Yige Zheng<sup>1</sup></span> <span>Chaoyang Zhang<sup>2,4</sup></span> <span>Jie Yang<sup>2,5</sup></span>
+          <span>Yunan Ding<sup>3</sup></span> <span>Yan Tai<sup>1</sup></span> <span>Siqi Luo<sup>1</sup></span> <span>Xiaohong Liu<sup>1,2†</sup></span>
+        </div>
+        <div class="affiliations">
+          <span><sup>1</sup>Shanghai Jiao Tong University</span> <span><sup>2</sup>Shanghai Innovation Institute</span>
+          <span><sup>3</sup>The Hong Kong Polytechnic University</span> <span><sup>4</sup>Xi'an Jiaotong University</span> <span><sup>5</sup>Wuhan University</span>
+        </div>
+        <p class="notes">* Equal contribution &nbsp; · &nbsp; † Corresponding author</p>
+        <div class="actions">
+          <a class="button primary" href="https://arxiv.org/pdf/2608.06490"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>Read paper</a>
+          <a class="button" href="#bibtex"><svg viewBox="0 0 24 24"><path d="M9 6H3v7h6V6Zm0 7q0 5-5 6m17-13h-6v7h6V6Zm0 7q0 5-5 6"/></svg>BibTeX</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ========== Abstract ========== -->
-  <section class="section hero is-light" id="abstract">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <h2 class="title is-3">Abstract</h2>
-          <div class="content has-text-justified">
-            <p>
-              We present <strong>InsertFuse</strong>, a unified framework for multi-category
-              reference-guided image insertion. Its key idea is to decouple category-specific
-              expertise learning from cross-category capability consolidation. InsertFuse first
-              trains specialized experts for different insertion categories and then introduces
-              <strong>Insertion On-Policy Distillation (IOPD)</strong> to consolidate their
-              capabilities into a single student. By querying the matched expert at states visited
-              by the student, IOPD preserves category-specific insertion behavior while mitigating
-              the cross-category interference caused by direct joint training.
-            </p>
-            <p>
-              To improve spatial control, we propose <strong>Token-Aligned Geometry Conditioning
-              (TAGC)</strong>, which maps mask-derived geometric cues to the visual token grid, and
-              <strong>Region-Balanced Flow Matching</strong>, which separately normalizes prediction
-              errors inside and outside the insertion region to prevent background-dominated and
-              scale-dependent supervision. We further introduce <strong>Reference CFG</strong> to
-              isolate and strengthen the guidance induced by the visual reference under fixed scene
-              and geometry conditions, with IOPD transferring this enhanced supervision into the
-              unified student.
-            </p>
-            <p>
-              Extensive experiments on the public AnyInsertion benchmark and our multi-category
-              test set demonstrate state-of-the-art performance on most metrics, showing strong
-              reference fidelity and generation quality across diverse insertion categories.
-            </p>
+      <div class="demo" id="examples" aria-label="Interactive examples from Figure 1">
+        <div class="stage">
+          <div class="inputs">
+            <a class="zoom reference" href="static/gallery/dog-ref.webp"><img alt="Reference subject" src="static/gallery/dog-ref.webp"><span>Reference</span></a>
+            <a class="zoom source" href="static/gallery/dog-source.webp"><img alt="Source with the insertion region marked in gray" src="static/gallery/dog-source.webp"><span>Source + mask</span></a>
           </div>
+          <a class="zoom output" href="static/gallery/dog-result.webp">
+            <img alt="Retriever sitting on a beach" src="static/gallery/dog-result.webp" fetchpriority="high">
+            <span>InsertFuse</span>
+            <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </a>
+        </div>
+        <div class="controls">
+          <div aria-live="polite" aria-atomic="true"><span id="count">01 / 16</span> <b id="category">Animal</b></div>
+          <a class="zoom grid-link" href="static/images/teaser.webp"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>View all</a>
+          <button aria-label="Previous example" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <button aria-label="Next example" id="next"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </div>
-
-      <div class="stats-strip">
-        <div class="stat-card">
-          <span class="stat-value">0.916</span>
-          <span class="stat-label">CLIP-I (AnyInsertion)</span>
-          <span class="stat-sub">best reference fidelity</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">24.26</span>
-          <span class="stat-label">PSNR (AnyInsertion)</span>
-          <span class="stat-sub">best reconstruction</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">55.4%</span>
-          <span class="stat-label">User Overall Pref.</span>
-          <span class="stat-sub">multi-way study</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">5&rarr;1</span>
-          <span class="stat-label">Experts &rarr; Student</span>
-          <span class="stat-sub">via IOPD</span>
-        </div>
+      <div class="strip" role="group" aria-label="Choose an example">
+        <button data-key="dog" data-category="Animal" aria-pressed="true" aria-label="Animal · Retriever sitting on a beach"><img src="static/gallery/dog-result.webp" alt="Retriever sitting on a beach"></button>
+        <button data-key="sequin" data-category="Human" aria-pressed="false" aria-label="Human · Woman holding sparklers"><img src="static/gallery/sequin-result.webp" alt="Woman holding sparklers"></button>
+        <button data-key="sneakers" data-category="Accessory" aria-pressed="false" aria-label="Accessory · Pink sneakers"><img src="static/gallery/sneakers-result.webp" alt="Pink sneakers"></button>
+        <button data-key="duck" data-category="General object" aria-pressed="false" aria-label="General object · Yellow rubber duck"><img src="static/gallery/duck-result.webp" alt="Yellow rubber duck"></button>
+        <button data-key="sunglasses" data-category="Accessory" aria-pressed="false" aria-label="Accessory · Sunglasses on a face"><img src="static/gallery/sunglasses-result.webp" alt="Sunglasses on a face"></button>
+        <button data-key="can" data-category="General object" aria-pressed="false" aria-label="General object · Drink can next to a glass"><img src="static/gallery/can-result.webp" alt="Drink can next to a glass"></button>
+        <button data-key="tennis" data-category="Human" aria-pressed="false" aria-label="Human · Tennis player"><img src="static/gallery/tennis-result.webp" alt="Tennis player"></button>
+        <button data-key="puffer" data-category="Garment" aria-pressed="false" aria-label="Garment · Light blue puffer jacket"><img src="static/gallery/puffer-result.webp" alt="Light blue puffer jacket"></button>
+        <button data-key="corgi" data-category="Animal" aria-pressed="false" aria-label="Animal · Corgi against an orange backdrop"><img src="static/gallery/corgi-result.webp" alt="Corgi against an orange backdrop"></button>
+        <button data-key="sofa" data-category="General object" aria-pressed="false" aria-label="General object · Sofa in a living room"><img src="static/gallery/sofa-result.webp" alt="Sofa in a living room"></button>
+        <button data-key="limetee" data-category="Garment" aria-pressed="false" aria-label="Garment · Lime T-shirt"><img src="static/gallery/limetee-result.webp" alt="Lime T-shirt"></button>
+        <button data-key="redtoy" data-category="General object" aria-pressed="false" aria-label="General object · Red toy on a car"><img src="static/gallery/redtoy-result.webp" alt="Red toy on a car"></button>
+        <button data-key="cap" data-category="Accessory" aria-pressed="false" aria-label="Accessory · Floral cap"><img src="static/gallery/cap-result.webp" alt="Floral cap"></button>
+        <button data-key="cat" data-category="Animal" aria-pressed="false" aria-label="Animal · Tabby cat in the woods"><img src="static/gallery/cat-result.webp" alt="Tabby cat in the woods"></button>
+        <button data-key="anorak" data-category="Garment" aria-pressed="false" aria-label="Garment · Purple anorak"><img src="static/gallery/anorak-result.webp" alt="Purple anorak"></button>
+        <button data-key="darkdress" data-category="Human" aria-pressed="false" aria-label="Human · Woman in a candlelit room"><img src="static/gallery/darkdress-result.webp" alt="Woman in a candlelit room"></button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ========== Highlights ========== -->
-  <section class="section" id="highlights">
-    <div class="container is-max-desktop">
-      <div class="has-text-centered">
-        <h2 class="title is-3">Key Ideas</h2>
-        <p class="section-lead">
-          Different insertion categories need different strategies. InsertFuse first learns
-          <strong>category specialists</strong>, then consolidates them into a <strong>single student</strong>
-          without the interference of direct joint training&mdash;while adding explicit spatial and
-          reference supervision.
-        </p>
+    <section id="method" class="wrap section">
+      <div class="lead">
+        <h2>Five experts, <br>one student</h2>
+        <p id="abstract">A jacket needs to follow a new pose. Sunglasses need to keep their shape and fit a different face. InsertFuse trains separate experts for accessories, animals, garments, general objects and people, then distills their skills into one model that generates only the selected region.</p>
       </div>
-
-      <div class="highlight-grid">
-
-        <!-- IOPD -->
-        <div class="highlight-card">
-          <div class="idea-head">
-            <div class="icon-badge"><i class="fas fa-route"></i></div>
-            <div class="idea-title-wrap">
-              <span class="idea-tag">Core Framework</span>
-              <h3>Insertion On-Policy Distillation (IOPD)</h3>
-            </div>
-          </div>
-          <p>
-            Train one expert per category (accessory, animal, garment, object, human), freeze them,
-            and distill into a unified student on the <em>student's own</em> denoising trajectory.
-            The matched expert $E_{k(y)}$ provides Reference-CFG-enhanced velocity targets at
-            student-visited states $\widetilde{\mathbf{x}}_n^{S}$:
-          </p>
-          <div class="formula-block">
-            $$
-            \mathcal{L}_{\mathrm{IOPD}}
-            =
-            \mathbb{E}_{n}
-            \Big\|
-            \mathbf{v}_{S_{\theta}}\!\left(\widetilde{\mathbf{x}}_{n}^{S}, t_{n}\right)
-            -
-            \operatorname{sg}\!\big[
-            \mathbf{v}_{E_{k(y)}}^{\mathrm{ref}}\!\left(\widetilde{\mathbf{x}}_{n}^{S}, t_{n}\right)
-            \big]
-            \Big\|_{2}^{2}
-            $$
-          </div>
-          <p class="formula-note">
-            After distillation, only the single-branch student is kept&mdash;no expert routing or
-            extra null-reference pass at inference.
-          </p>
-        </div>
-
-        <!-- TAGC + RBFM -->
-        <div class="highlight-card">
-          <div class="idea-head">
-            <div class="icon-badge"><i class="fas fa-border-all"></i></div>
-            <div class="idea-title-wrap">
-              <span class="idea-tag">Spatial Control</span>
-              <h3>TAGC &amp; Region-Balanced Flow Matching</h3>
-            </div>
-          </div>
-          <p>
-            Coarse mask concatenation and global flow-matching leave insertion geometry and small
-            regions under-supervised. We inject token-aligned geometry and rebalance regional losses:
-          </p>
-          <div class="idea-split">
-            <div class="idea-split-item">
-              <h4>TAGC geometry encoding</h4>
-              <div class="formula-block">
-                $$
-                \mathbf{G}(\mathbf{M})
-                =
-                \big[
-                  \mathbf{M},\;
-                  \tanh(D_{\mathbf{M}}/\tau),\;
-                  e^{-|D_{\mathbf{M}}|/\tau}
-                \big]
-                $$
-              </div>
-              <p>
-                Signed-distance geometry is encoded and residual-injected into both target and
-                context branches: $\widetilde{\mathbf{z}}=\mathbf{z}+\Delta\mathbf{z}^{\mathrm{geo}}$.
-              </p>
-            </div>
-            <div class="idea-split-item">
-              <h4>Region-Balanced FM</h4>
-              <div class="formula-block">
-                $$
-                \mathcal{L}_{\mathrm{RBFM}}
-                =
-                \mathbb{E}
-                \!\left[
-                  \frac{
-                    \lambda_{\mathrm{ins}}\,\ell_{\mathrm{ins}}
-                    +
-                    \lambda_{\mathrm{bg}}\,\ell_{\mathrm{bg}}
-                  }{
-                    \lambda_{\mathrm{ins}}+\lambda_{\mathrm{bg}}
-                  }
-                \right]
-                $$
-              </div>
-              <p>
-                $\ell_{\mathrm{ins}}$ / $\ell_{\mathrm{bg}}$ are area-normalized so supervision
-                does not scale with mask size ($\lambda_{\mathrm{ins}}{=}3$, $\lambda_{\mathrm{bg}}{=}1$).
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Reference CFG -->
-        <div class="highlight-card">
-          <div class="idea-head">
-            <div class="icon-badge"><i class="fas fa-fingerprint"></i></div>
-            <div class="idea-title-wrap">
-              <span class="idea-tag">Reference Fidelity</span>
-              <h3>Reference Classifier-Free Guidance</h3>
-            </div>
-          </div>
-          <p>
-            Standard CFG drops text only and does not isolate the visual reference. Reference CFG
-            keeps the source scene and TAGC fixed, and amplifies the velocity gap induced solely by
-            the reference condition:
-          </p>
-          <div class="formula-block">
-            $$
-            \mathbf{v}_{k}^{\mathrm{ref}}
-            =
-            \mathbf{v}_{E_k}(\cdot\,;\,\varnothing)
-            +
-            s_r
-            \Big[
-              \mathbf{v}_{E_k}(\cdot\,;\,\mathbf{z}^{\mathrm{ref}})
-              -
-              \mathbf{v}_{E_k}(\cdot\,;\,\varnothing)
-            \Big]
-            $$
-          </div>
-          <p class="formula-note">
-            Experts train with reference dropout $p_{\mathrm{drop}}{=}0.2$; distillation uses
-            $s_r{=}4.0$. The student learns the enhanced policy and needs only a single
-            positive-reference prediction at inference.
-          </p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== Method ========== -->
-  <section class="section tinted" id="method">
-    <div class="container is-max-desktop">
-      <div class="has-text-centered">
-        <h2 class="title is-3">Method</h2>
-        <p class="section-lead">
-          Built on Qwen-Image-Edit with LoRA experts for accessory, animal, garment,
-          general-object, and human insertion, then unified via IOPD.
-        </p>
-      </div>
-
-      <figure class="paper-figure">
-        <img src="static/images/method.jpg" alt="Overview of InsertFuse." loading="lazy">
-        <figcaption>
-          <strong>Overview of InsertFuse.</strong>
-          <strong>Left:</strong> masked context and reference images are encoded; TAGC converts the
-          target mask into grid-aligned geometry features integrated with patchified visual features.
-          <strong>Right:</strong> category-specific experts are trained first; during student training,
-          on-policy rollouts and IOPD are interleaved so the matched frozen expert supplies velocity
-          targets at visited states. The unified student handles all categories without retaining
-          experts at inference.
-        </figcaption>
+      <figure>
+        <a class="zoom" href="static/images/method.webp"><img src="static/images/method.webp" width="1306" height="595" loading="lazy" alt="Training diagram showing mask geometry encoding, five frozen experts and the region-only student"></a>
+        <figcaption>Figure 2 · The student predicts tokens inside the mask. Its teacher sees the full scene.</figcaption>
       </figure>
-
-      <div class="method-steps">
-        <div class="method-step">
-          <span class="step-num">Stage 1 &middot; Experts</span>
-          <h3>Category-Specific Expert Learning</h3>
-          <p>
-            Train five LoRA experts on accessory, animal, garment, general-object, and human
-            insertion. Shared insertion components&mdash;TAGC, Region-Balanced Flow Matching, and
-            Reference CFG&mdash;equip each expert with spatial control and reference fidelity before
-            consolidation.
-          </p>
-        </div>
-        <div class="method-step">
-          <span class="step-num">Stage 2 &middot; IOPD</span>
-          <h3>Insertion On-Policy Distillation</h3>
-          <p>
-            A unified student rolls out its own denoising trajectory; the matched frozen expert
-            provides Reference-CFG-enhanced velocity targets at the same states. Direct joint
-            training is avoided, so cross-category interference is mitigated while specialized
-            behavior is retained.
-          </p>
-        </div>
+      <div class="columns" id="highlights">
+        <article><h3>Train the experts</h3><p>Token-Aligned Geometry Conditioning (TAGC) maps mask coverage, signed distance and boundary proximity onto the visual token grid. Region-Balanced Flow Matching (RBFM) normalizes errors inside and outside the mask separately so small objects still receive enough supervision.</p></article>
+        <article><h3>Distill on the student’s path</h3><p>Insertion On-Policy Distillation (IOPD) asks the matching expert to supervise states the student visits. Early in denoising, Reference CFG strengthens the visual reference inside the mask by comparing predictions with and without the subject while keeping the scene fixed.</p></article>
+        <article><h3>Sample the region</h3><p>At inference, the student reuses the attention keys and values for the fixed context, reference and text. It denoises only the insertion tokens, puts them back into the scene latent, then decodes the image. This takes a single model and no extra guidance pass.</p></article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ========== Results ========== -->
-  <section class="section" id="results">
-    <div class="container is-max-desktop">
-      <div class="has-text-centered">
-        <h2 class="title is-3">Quantitative Results</h2>
-        <p class="section-lead">
-          InsertFuse achieves the best results on most metrics on both the public AnyInsertion
-          benchmark and our multi-category test set.
-        </p>
+    <section id="results" class="wrap section">
+      <h2>Results</h2>
+      <figure id="qualitative">
+        <a class="zoom" href="static/images/qualitative.webp"><img src="static/images/qualitative.webp" width="1747" height="1280" loading="lazy" alt="Reference and masked source alongside seven methods across five insertion examples"></a>
+        <figcaption>Figure 3 · Gray marks the insertion region. Select the figure to inspect texture, identity and occlusion at full size.</figcaption>
+      </figure>
+      <h3>Benchmark comparison</h3>
+      <p>InsertFuse leads on four of six metrics on each benchmark. The multi-category test set includes 1,000 cases, with 200 per category.</p>
+      <div class="switch" role="group" aria-label="Evaluation dataset">
+        <button aria-pressed="true" aria-controls="any">AnyInsertion</button>
+        <button aria-pressed="false" aria-controls="multi">Multi-category</button>
       </div>
-
-      <div class="table-wrap">
-        <table class="results-table">
-          <thead>
-            <tr>
-              <th rowspan="2">Method</th>
-              <th colspan="6">AnyInsertion</th>
-              <th colspan="6">Multi-Category Test Set</th>
-            </tr>
-            <tr>
-              <th>DINO-I&uarr;</th>
-              <th>CLIP-I&uarr;</th>
-              <th>PSNR&uarr;</th>
-              <th>SSIM&uarr;</th>
-              <th>LPIPS&darr;</th>
-              <th>FID&darr;</th>
-              <th>DINO-I&uarr;</th>
-              <th>CLIP-I&uarr;</th>
-              <th>PSNR&uarr;</th>
-              <th>SSIM&uarr;</th>
-              <th>LPIPS&darr;</th>
-              <th>FID&darr;</th>
-            </tr>
-          </thead>
+      <div class="table" id="any" tabindex="0" role="region" aria-label="AnyInsertion">
+        <table aria-label="AnyInsertion">
+          <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th></tr></thead>
           <tbody>
-            <tr class="section-row"><td colspan="13">(a) Reference-Guided Insertion Methods</td></tr>
-            <tr>
-              <td>AnyDoor</td>
-              <td>0.6939</td><td>0.8544</td><td>17.77</td><td>0.6902</td><td>0.2553</td><td>4.75</td>
-              <td>0.6331</td><td>0.8769</td><td>18.57</td><td>0.7606</td><td>0.1999</td><td>1.98</td>
-            </tr>
-            <tr>
-              <td>Insert Anything</td>
-              <td class="best">0.7884</td><td class="second">0.9070</td><td class="second">23.83</td><td class="second">0.8687</td><td class="best">0.0855</td><td class="second">1.55</td>
-              <td class="second">0.7009</td><td class="second">0.8996</td><td class="second">24.35</td><td class="best">0.8997</td><td class="second">0.0825</td><td class="best">1.35</td>
-            </tr>
-            <tr>
-              <td>A<sup>2</sup>-Edit</td>
-              <td>0.7586</td><td>0.8965</td><td>22.25</td><td>0.8427</td><td>0.1127</td><td>2.31</td>
-              <td>0.6836</td><td>0.8926</td><td>23.56</td><td>0.8930</td><td>0.0924</td><td>1.48</td>
-            </tr>
-
-            <tr class="section-row"><td colspan="13">(b) General-Purpose Image Editing Models</td></tr>
-            <tr>
-              <td>FLUX.1 Kontext</td>
-              <td>0.7219</td><td>0.8771</td><td>20.58</td><td>0.8366</td><td>0.1339</td><td>3.87</td>
-              <td>0.5170</td><td>0.8525</td><td>20.45</td><td>0.8820</td><td>0.1126</td><td>1.84</td>
-            </tr>
-            <tr>
-              <td>Qwen-Image-Edit-2511</td>
-              <td>0.7705</td><td>0.8987</td><td>21.73</td><td>0.8090</td><td>0.1158</td><td>1.82</td>
-              <td>0.6164</td><td>0.8670</td><td>19.16</td><td>0.7492</td><td>0.1814</td><td>1.43</td>
-            </tr>
-            <tr>
-              <td>Qwen-Image-2.0</td>
-              <td>0.7671</td><td>0.8954</td><td>21.66</td><td>0.8074</td><td>0.1175</td><td>1.98</td>
-              <td>0.6110</td><td>0.8659</td><td>18.95</td><td>0.7428</td><td>0.1863</td><td>2.51</td>
-            </tr>
-
-            <tr class="section-row"><td colspan="13">(c) Our Method</td></tr>
-            <tr class="ours">
-              <td>InsertFuse</td>
-              <td class="second">0.7838</td><td class="best">0.9156</td><td class="best">24.26</td><td class="best">0.8850</td><td class="second">0.0948</td><td class="best">1.49</td>
-              <td class="best">0.7148</td><td class="best">0.9020</td><td class="best">24.40</td><td class="second">0.8967</td><td class="best">0.0795</td><td class="second">1.39</td>
-            </tr>
+            <tr><th scope="row">AnyDoor</th><td>0.6939</td><td>0.8544</td><td>17.77</td><td>0.6902</td><td>0.2553</td><td>4.75</td></tr>
+            <tr><th scope="row">Insert Anything</th><td><strong>0.7884</strong></td><td>0.9070</td><td>23.83</td><td>0.8687</td><td><strong>0.0855</strong></td><td>1.55</td></tr>
+            <tr><th scope="row">A²-Edit</th><td>0.7586</td><td>0.8965</td><td>22.25</td><td>0.8427</td><td>0.1127</td><td>2.31</td></tr>
+            <tr><th scope="row">FLUX.1 Kontext</th><td>0.7219</td><td>0.8771</td><td>20.58</td><td>0.8366</td><td>0.1339</td><td>3.87</td></tr>
+            <tr><th scope="row">Qwen-Image-Edit-2511</th><td>0.7705</td><td>0.8987</td><td>21.73</td><td>0.8090</td><td>0.1158</td><td>1.82</td></tr>
+            <tr><th scope="row">Qwen-Image-2.0</th><td>0.7671</td><td>0.8954</td><td>21.66</td><td>0.8074</td><td>0.1175</td><td>1.98</td></tr>
+            <tr><th scope="row">InsertFuse</th><td>0.7838</td><td><strong>0.9156</strong></td><td><strong>24.26</strong></td><td><strong>0.8850</strong></td><td>0.0948</td><td><strong>1.49</strong></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">
-        Best in <strong style="color:var(--primary)">bold</strong>, second-best
-        <span class="second">underlined</span>.
-      </p>
-
-      <div class="result-tables" style="margin-top: 2rem;">
-        <div class="result-table-card">
-          <h3>User Study (preference share %)</h3>
-          <p>Multi-way preference on the multi-category test set.</p>
-          <ul class="metric-list">
-            <li><span>Reference Fidelity</span><strong>51.8%</strong></li>
-            <li><span>Insertion Quality</span><strong>58.2%</strong></li>
-            <li><span>Overall Quality</span><strong>55.4%</strong></li>
-          </ul>
-          <p style="margin:0.75rem 0 0;font-size:0.8rem;color:var(--text-light);">
-            InsertFuse preferred over Insert Anything, A<sup>2</sup>-Edit, and general editors.
-          </p>
-        </div>
-        <div class="result-table-card">
-          <h3>Ablation (multi-category set)</h3>
-          <p>Components and consolidation strategy.</p>
-          <ul class="metric-list">
-            <li><span>Baseline</span><strong>0.689 / 23.47</strong></li>
-            <li><span>+ TAGC / + RBFM / + Ref CFG</span><strong>0.697 / 0.696 / 0.708</strong></li>
-            <li><span>Direct Joint Training</span><strong>0.648 / 19.36</strong></li>
-            <li><span>InsertFuse (IOPD)</span><strong>0.715 / 24.40</strong></li>
-          </ul>
-          <p style="margin:0.75rem 0 0;font-size:0.8rem;color:var(--text-light);">
-            Metrics: DINO-I / PSNR (where applicable).
-          </p>
-        </div>
+      <div class="table" id="multi" tabindex="0" role="region" aria-label="Multi-category">
+        <table aria-label="Multi-category">
+          <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AnyDoor</th><td>0.6331</td><td>0.8769</td><td>18.57</td><td>0.7606</td><td>0.1999</td><td>1.98</td></tr>
+            <tr><th scope="row">Insert Anything</th><td>0.7009</td><td>0.8996</td><td>24.35</td><td><strong>0.8997</strong></td><td>0.0825</td><td><strong>1.35</strong></td></tr>
+            <tr><th scope="row">A²-Edit</th><td>0.6836</td><td>0.8926</td><td>23.56</td><td>0.8930</td><td>0.0924</td><td>1.48</td></tr>
+            <tr><th scope="row">FLUX.1 Kontext</th><td>0.5170</td><td>0.8525</td><td>20.45</td><td>0.8820</td><td>0.1126</td><td>1.84</td></tr>
+            <tr><th scope="row">Qwen-Image-Edit-2511</th><td>0.6164</td><td>0.8670</td><td>19.16</td><td>0.7492</td><td>0.1814</td><td>1.43</td></tr>
+            <tr><th scope="row">Qwen-Image-2.0</th><td>0.6110</td><td>0.8659</td><td>18.95</td><td>0.7428</td><td>0.1863</td><td>2.51</td></tr>
+            <tr><th scope="row">InsertFuse</th><td><strong>0.7148</strong></td><td><strong>0.9020</strong></td><td><strong>24.40</strong></td><td>0.8967</td><td><strong>0.0795</strong></td><td>1.39</td></tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
-
-  <!-- ========== Qualitative ========== -->
-  <section class="section tinted" id="qualitative">
-    <div class="container is-max-desktop">
-      <div class="has-text-centered">
-        <h2 class="title is-3">Qualitative Comparison</h2>
-        <p class="section-lead">
-          Across accessory, animal, garment, object, and human insertion, InsertFuse better
-          preserves reference-specific appearance while adapting to target geometry and occlusion.
-        </p>
+      <p class="caption">Table 1 · Bold marks the best score in each column. ↑ Higher is better. ↓ Lower is better.</p>
+      <details>
+        <summary>User study</summary>
+        <p>Participants chose one result per criterion from seven anonymized methods. InsertFuse received 55.4% of the votes for overall quality.</p>
+      <div class="table" id="study" tabindex="0" role="region" aria-label="User study">
+        <table aria-label="User study">
+          <thead><tr><th>Method</th><th>Reference fidelity (%)</th><th>Insertion quality (%)</th><th>Overall quality (%)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AnyDoor</th><td>1.6</td><td>1.6</td><td>1.6</td></tr>
+            <tr><th scope="row">Insert Anything</th><td>21.2</td><td>17.0</td><td>14.0</td></tr>
+            <tr><th scope="row">A²-Edit</th><td>14.8</td><td>13.2</td><td>18.4</td></tr>
+            <tr><th scope="row">FLUX.1 Kontext</th><td>1.4</td><td>1.8</td><td>1.8</td></tr>
+            <tr><th scope="row">Qwen-Image-Edit-2511</th><td>5.2</td><td>4.8</td><td>5.0</td></tr>
+            <tr><th scope="row">Qwen-Image-2.0</th><td>4.0</td><td>3.4</td><td>3.8</td></tr>
+            <tr><th scope="row">InsertFuse</th><td><strong>51.8</strong></td><td><strong>58.2</strong></td><td><strong>55.4</strong></td></tr>
+          </tbody>
+        </table>
       </div>
+        <p class="caption">Table 2 · Share of valid selections on the multi-category test set.</p>
+      </details>
+    </section>
 
-      <figure class="paper-figure">
-        <img src="static/images/qualitative.jpg" alt="Qualitative comparison of reference-guided insertion methods." loading="lazy">
-        <figcaption>
-          <strong>Qualitative comparison across diverse reference-guided insertion cases.</strong>
-          The cyan overlay in each source image denotes the designated insertion region.
-          InsertFuse more faithfully preserves reference-specific appearance and fine-grained
-          structure while adapting the inserted subject to the target geometry, pose, perspective,
-          and occlusion relationships.
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ========== Ablation figures ========== -->
-  <section class="section" id="ablation">
-    <div class="container is-max-desktop">
-      <div class="has-text-centered">
-        <h2 class="title is-3">Ablation Study</h2>
-        <p class="section-lead">
-          TAGC and Region-Balanced Flow Matching improve spatial alignment; Reference CFG and IOPD
-          strengthen reference fidelity over direct joint training.
-        </p>
+    <section id="ablation" class="wrap section">
+      <div class="lead">
+        <h2>Region-only sampling</h2>
+        <div><p>The region-only student takes <strong>8.2 seconds</strong> per sample, compared with 34.3 seconds for the full-image IOPD student. That’s a <strong>4.2× speedup</strong> with a small change in DINO-I, from 0.7160 to 0.7148.</p>
+        <p class="caption">Revised manuscript · 40 sampling steps on one H200. The linked arXiv v1 predates this experiment.</p></div>
       </div>
-
-      <figure class="paper-figure">
-        <img src="static/images/ablation_tagc.jpg" alt="Qualitative ablations of TAGC and Region-Balanced Flow Matching." loading="lazy">
-        <figcaption>
-          <strong>(a) TAGC</strong> improves geometric alignment and produces a cleaner transition
-          between the cap and the head.
-          <strong>(b) RBFM</strong> reduces bracelet artifacts and recovers clearer chain and star details.
-        </figcaption>
-      </figure>
-
-      <figure class="paper-figure">
-        <img src="static/images/ablation_cfg.jpg" alt="Qualitative ablations of Reference CFG and IOPD." loading="lazy">
-        <figcaption>
-          <strong>(a) Reference CFG:</strong> increasing reference guidance strength improves
-          preservation of the beanie's texture and logo.
-          <strong>(b) IOPD:</strong> direct joint training distorts the pendant, whereas the
-          category expert and IOPD produce a more reference-consistent necklace.
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ========== BibTeX ========== -->
-  <section class="section hero is-light" id="bibtex">
-    <div class="container is-max-desktop">
-      <h2 class="title is-3 has-text-centered">BibTeX</h2>
-      <div class="bibtex-card">
-        <button class="copy-bibtex-btn" type="button" data-copy-target="bibtex-code">
-          <i class="fas fa-copy"></i><span class="copy-text">Copy</span>
-        </button>
+      <details>
+        <summary>Component and sampling ablations</summary>
+      <div class="table" id="components" tabindex="0" role="region" aria-label="Ablation study">
+        <table aria-label="Ablation study">
+          <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th><th>Time (s) ↓</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Baseline</th><td>0.6889</td><td>0.8926</td><td>23.47</td><td>0.8819</td><td>0.0941</td><td>1.58</td><td>34.3</td></tr>
+            <tr><th scope="row">+ TAGC</th><td>0.6972</td><td>0.8949</td><td>23.92</td><td>0.8894</td><td>0.0878</td><td>1.51</td><td>34.3</td></tr>
+            <tr><th scope="row">+ RBFM</th><td>0.6961</td><td>0.8944</td><td>24.06</td><td>0.8887</td><td>0.0848</td><td>1.46</td><td>34.3</td></tr>
+            <tr><th scope="row">+ Reference CFG</th><td>0.7076</td><td>0.8999</td><td>23.62</td><td>0.8843</td><td>0.0917</td><td>1.55</td><td>42.3</td></tr>
+            <tr><th scope="row">Joint training</th><td>0.6478</td><td>0.8813</td><td>19.36</td><td>0.7894</td><td>0.1746</td><td>1.86</td><td>34.3</td></tr>
+            <tr><th scope="row">IOPD · full image</th><td><strong>0.7160</strong></td><td><strong>0.9022</strong></td><td>24.39</td><td><strong>0.8974</strong></td><td><strong>0.0789</strong></td><td><strong>1.38</strong></td><td>34.3</td></tr>
+            <tr><th scope="row">InsertFuse</th><td>0.7148</td><td>0.9020</td><td><strong>24.40</strong></td><td>0.8967</td><td>0.0795</td><td>1.39</td><td><strong>8.2</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+        <p class="caption">Table 3 · Each of the first three additions is tested independently against the baseline. Times are in seconds per sample.</p>
+      </details>
+      <div class="pair">
+        <figure>
+          <a class="zoom" href="static/images/ablation_tagc.webp"><img src="static/images/ablation_tagc.webp" width="1890" height="1974" loading="lazy" alt="Cap alignment with TAGC and bracelet details with region-balanced training"></a>
+          <figcaption>Figure 4 · TAGC improves the fit of the cap. RBFM recovers finer links in the bracelet.</figcaption>
+        </figure>
+        <figure>
+          <a class="zoom" href="static/images/ablation_cfg.webp"><img src="static/images/ablation_cfg.webp" width="1890" height="1541" loading="lazy" alt="Reference guidance on a beanie and expert distillation on a necklace"></a>
+          <figcaption>Figure 5 · Reference CFG helps retain the logo. IOPD preserves the shape of the pendant.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="bibtex" class="wrap section">
+      <div class="cite"><h2>Citation</h2><button class="button" id="copy" aria-live="polite">Copy BibTeX</button></div>
 <pre><code id="bibtex-code">@misc{li2026insertfuse,
   title         = {InsertFuse: A Unified Framework for Multi-Category
                    Reference-Guided Image Insertion},
@@ -589,27 +231,12 @@
   primaryClass  = {cs.CV},
   url           = {https://arxiv.org/abs/2608.06490}
 }</code></pre>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div class="container">
-      <div class="content has-text-centered">
-        <p>
-          <strong>InsertFuse</strong> project page &middot;
-          <a href="https://arxiv.org/abs/2608.06490" target="_blank" rel="noopener">arXiv:2608.06490</a> &middot;
-          Source on
-          <a href="https://github.com/insertfuse/insertfuse.github.io" target="_blank" rel="noopener">GitHub</a>.
-        </p>
-        <p>
-          &copy; 2026 InsertFuse authors.
-          Released under
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
-        </p>
-      </div>
-    </div>
-  </footer>
-
+    </section>
+  </main>
+  <footer class="wrap"><span>© 2026 InsertFuse authors · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span><a href="https://github.com/insertfuse/insertfuse.github.io">Website source ↗</a></footer>
+  <dialog aria-label="Image viewer">
+    <div class="tools"><button id="enlarge">Full size</button><button id="close">Close ×</button></div>
+    <div class="viewer"><img alt=""></div>
+  </dialog>
 </body>
 </html>

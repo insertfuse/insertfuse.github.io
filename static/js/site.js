@@ -1,45 +1,82 @@
-(function () {
-  'use strict';
+const strip = document.querySelector('.strip');
+const examples = [...strip.querySelectorAll('button')];
+const stage = document.querySelector('.stage');
+let current = 0;
 
-  // ----- Copy BibTeX -----
-  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const target = document.getElementById(btn.dataset.copyTarget);
-      if (!target) return;
-      const text = target.textContent.trim();
-      const label = btn.querySelector('.copy-text');
-      const original = label ? label.textContent : 'Copy';
-
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (_) { /* noop */ }
-        document.body.removeChild(ta);
-      }
-
-      btn.classList.add('copied');
-      if (label) label.textContent = 'Copied!';
-      window.setTimeout(() => {
-        btn.classList.remove('copied');
-        if (label) label.textContent = original;
-      }, 1600);
-    });
-  });
-
-  // ----- Scroll to top -----
-  const scrollBtn = document.querySelector('.scroll-to-top');
-  if (scrollBtn) {
-    window.addEventListener('scroll', () => {
-      scrollBtn.classList.toggle('visible', window.scrollY > 480);
-    }, { passive: true });
-    scrollBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+function showExample(index) {
+  examples[current].setAttribute('aria-pressed', 'false');
+  current = (index + examples.length) % examples.length;
+  const selected = examples[current];
+  selected.setAttribute('aria-pressed', 'true');
+  const {key, category} = selected.dataset;
+  const thumb = selected.querySelector('img');
+  stage.classList.toggle('nonsquare', thumb.naturalHeight !== thumb.naturalWidth);
+  for (const [selector, kind] of [['.source', 'source'], ['.reference', 'ref'], ['.output', 'result']]) {
+    const link = stage.querySelector(selector);
+    link.href = 'static/gallery/' + key + '-' + kind + '.webp';
+    link.querySelector('img').src = link.href;
   }
-})();
+  stage.querySelector('.output img').alt = thumb.alt;
+  document.querySelector('#category').textContent = category;
+  document.querySelector('#count').textContent = String(current + 1).padStart(2, '0') + ' / ' + examples.length;
+  strip.scrollLeft += selected.getBoundingClientRect().left - strip.getBoundingClientRect().left
+    - (strip.clientWidth - selected.clientWidth) / 2;
+}
+
+examples.forEach((button, index) => button.addEventListener('click', () => showExample(index)));
+document.querySelector('#prev').addEventListener('click', () => showExample(current - 1));
+document.querySelector('#next').addEventListener('click', () => showExample(current + 1));
+document.querySelector('.hero').addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  showExample(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  if (strip.contains(event.target)) examples[current].focus({preventScroll: true});
+});
+
+const datasets = document.querySelectorAll('.switch button');
+function showDataset(selected) {
+  for (const button of datasets) {
+    button.setAttribute('aria-pressed', String(button === selected));
+    document.getElementById(button.getAttribute('aria-controls')).hidden = button !== selected;
+  }
+}
+datasets.forEach(button => button.addEventListener('click', () => showDataset(button)));
+showDataset(datasets[0]);
+document.body.classList.add('ready');
+
+const dialog = document.querySelector('dialog');
+const viewer = dialog.querySelector('.viewer');
+const image = viewer.querySelector('img');
+const enlarge = document.querySelector('#enlarge');
+document.querySelectorAll('.zoom').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    image.src = link.href;
+    image.alt = link.querySelector('img')?.alt || 'All sixteen insertion examples in Figure 1';
+    viewer.classList.remove('large');
+    enlarge.textContent = 'Full size';
+    dialog.showModal();
+    viewer.scrollTo(0, 0);
+  });
+});
+enlarge.addEventListener('click', () => {
+  enlarge.textContent = viewer.classList.toggle('large') ? 'Fit to screen' : 'Full size';
+});
+document.querySelector('#close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if (event.target === dialog) dialog.close();
+});
+
+const copy = document.querySelector('#copy');
+const citation = document.querySelector('#bibtex-code');
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(citation.textContent);
+    copy.textContent = 'Copied';
+  } catch {
+    window.getSelection().selectAllChildren(citation);
+    copy.textContent = 'Text selected';
+  }
+  setTimeout(() => { copy.textContent = 'Copy BibTeX'; }, 2200);
+});
