@@ -217,3 +217,26 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width: 365px) {
   .actions .button { padding-inline: 9px; font-size: 12px }
 }
+.chapters { display: none; gap: 8px; margin-top: 20px; grid-template-columns: repeat(7, 1fr) }
+.ready .chapters { display: grid }
+.chapters button {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.4;
+  padding-block: 10px;
+  border-top: 3px solid var(--line);
+}
+.chapters span { display: block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
+.chapters :is(button:hover, [aria-current]) { color: var(--blue); border-color: var(--blue) }
+@media (max-width: 960px) {
+  .chapters { grid-template-columns: repeat(4, 1fr) }
+}
+@media (max-width: 560px) {
+  .chapters { grid-template-columns: repeat(3, 1fr); gap: 6px }
+  .chapters button { font-size: 12px }
+}
+.chapter-note { display: none }
+@media (max-width: 700px) {
+  .ready .chapter-note { display: block; margin-top: 14px; font-size: 14px; min-height: 7.5em }
+}

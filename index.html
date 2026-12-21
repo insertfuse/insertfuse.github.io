@@ -35,8 +35,8 @@
   <link rel="canonical" href="https://insertfuse.github.io/">
   <link rel="icon" href="static/mark.svg">
   <link rel="preload" as="font" href="static/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/site.css?v=4">
-  <script defer src="static/js/site.js?v=3"></script>
+  <link rel="stylesheet" href="static/css/site.css?v=5">
+  <script defer src="static/js/site.js?v=4"></script>
 </head>
 <body id="top">
   <header class="wrap">
@@ -64,7 +64,7 @@
           <a class="button primary" href="https://arxiv.org/pdf/2608.06490"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>Paper</a>
           <a class="button" href="https://github.com/guangzhaoli/InsertFuse" title="InsertFuse inference code and examples"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Code</a>
           <a class="button" href="https://huggingface.co/guangzhaoli/InsertFuse" title="InsertFuse weights on Hugging Face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Weights</a>
-          <a class="button" href="#video" id="watch" aria-label="Play the 50-second introduction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg>Video</a>
+          <a class="button" href="#video" id="watch" aria-label="Play the InsertFuse introduction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg>Video</a>
         </div>
       </div>
       <div class="demo" id="examples" aria-label="Interactive examples from Figure 1">
@@ -109,14 +109,24 @@
     <section id="video" class="wrap section" aria-labelledby="video-title">
       <div class="video-heading">
         <h2 id="video-title">Video overview</h2>
-        <span>0:50</span>
+        <span>1:18</span>
       </div>
       <video id="overview" controls playsinline preload="none" width="1920" height="1080"
              poster="static/video/poster.webp" aria-labelledby="video-title">
-        <source src="static/video/InsertFuse.mp4" type="video/mp4">
-        <track kind="captions" src="static/video/overview.en.vtt" srclang="en" label="English">
-        <a href="static/video/InsertFuse.mp4">Watch the InsertFuse introduction</a>
+        <source src="static/video/InsertFuse.mp4?v=2" type="video/mp4">
+        <track kind="captions" src="static/video/overview.en.vtt?v=2" srclang="en" label="English">
+        <a href="static/video/InsertFuse.mp4?v=2">Watch the InsertFuse introduction</a>
       </video>
+      <p class="chapter-note"></p>
+      <div class="chapters" role="group" aria-label="Video chapters">
+        <button data-summary="Choose a reference subject and mark its destination. InsertFuse adapts the subject to the new pose, scale and scene." data-start="0" aria-current="true"><span>0:00</span>Examples</button>
+        <button data-summary="Qwen2.5-VL and the VAE encode what the toy looks like and where it belongs. The diffusion transformer combines these features with mask geometry." data-start="28"><span>0:28</span>Architecture</button>
+        <button data-summary="The toy’s mask gives each target token three cues. They describe how much of the token lies inside the mask, which side of the edge it is on and how close it is to that edge." data-start="36"><span>0:36</span>Geometry</button>
+        <button data-summary="The expert averages errors inside and outside the mask separately, then weights them 3 to 1. This keeps the large background from overwhelming the small toy." data-start="44"><span>0:44</span>Training loss</button>
+        <button data-summary="The expert compares the same scene with and without the toy reference. It strengthens the difference inside the mask during early denoising." data-start="50"><span>0:50</span>Reference CFG</button>
+        <button data-summary="The object expert sees the full scene at each step the student visits. The student learns to match that expert inside the toy’s mask." data-start="56"><span>0:56</span>Distillation</button>
+        <button data-summary="The student caches the fixed context, denoises the selected tokens and returns them to the scene before decoding. It runs without the experts." data-start="64"><span>1:04</span>Inference</button>
+      </div>
     </section>
 
     <section id="method" class="wrap section">
@@ -126,12 +136,21 @@
       </div>
       <figure>
         <a class="zoom" href="static/images/method.webp"><img src="static/images/method.webp" width="1306" height="595" loading="lazy" alt="Training diagram showing mask geometry encoding, five frozen experts and the region-only student"></a>
-        <figcaption>Figure 2 · The student predicts tokens inside the mask. Its teacher sees the full scene.</figcaption>
+        <figcaption>Figure 2 · The left side shows the shared architecture. The right side shows how five full-image experts teach one region-only student.</figcaption>
       </figure>
       <div class="columns" id="highlights">
-        <article><h3>Train the experts</h3><p>Token-Aligned Geometry Conditioning (TAGC) maps mask coverage, signed distance and boundary proximity onto the visual token grid. Region-Balanced Flow Matching (RBFM) normalizes errors inside and outside the mask separately so small objects still receive enough supervision.</p></article>
-        <article><h3>Distill on the student’s path</h3><p>Insertion On-Policy Distillation (IOPD) asks the matching expert to supervise states the student visits. Early in denoising, Reference CFG strengthens the visual reference inside the mask by comparing predictions with and without the subject while keeping the scene fixed.</p></article>
-        <article><h3>Sample the region</h3><p>At inference, the student reuses the attention keys and values for the fixed context, reference and text. It denoises only the insertion tokens, puts them back into the scene latent, then decodes the image. This takes a single model and no extra guidance pass.</p></article>
+        <article>
+          <h3>Encode the scene</h3>
+          <p>Qwen2.5-VL and the VAE encode the reference and masked scene for the diffusion transformer. Token-Aligned Geometry Conditioning (TAGC) adds mask coverage, signed distance and boundary proximity directly to the target tokens. The token count stays fixed.</p>
+        </article>
+        <article>
+          <h3>Train five experts</h3>
+          <p>Each expert learns one category. Region-Balanced Flow Matching averages errors inside and outside the mask separately, then weights them 3 to 1. Reference CFG compares predictions with and without the subject to strengthen its appearance inside the mask during early denoising.</p>
+        </article>
+        <article>
+          <h3>Distill into one student</h3>
+          <p>At each step on the student’s own path, Insertion On-Policy Distillation (IOPD) restores the surrounding context for the matching frozen expert. The student learns to match the expert’s prediction inside the mask. At inference it reuses cached context, denoises the selected tokens and decodes the scene without an expert or a second guidance pass.</p>
+        </article>
       </div>
     </section>
 

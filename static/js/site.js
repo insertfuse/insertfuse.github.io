@@ -82,12 +82,34 @@ copy.addEventListener('click', async () => {
 });
 
 const overview = document.querySelector('#overview');
-document.querySelector('#watch').addEventListener('click', event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
+const chapters = [...document.querySelectorAll('.chapters button')];
+
+const chapterNote = document.querySelector('.chapter-note');
+chapterNote.textContent = chapters[0].dataset.summary;
+
+function playOverview(start) {
+  if (start !== undefined) overview.currentTime = start;
   overview.scrollIntoView({block: 'center'});
   overview.focus({preventScroll: true});
   overview.play().catch(() => {
-    // Native controls remain available if the browser prevents playback.
+    // The native controls still work if the browser prevents playback.
   });
+}
+
+document.querySelector('#watch').addEventListener('click', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  playOverview();
+});
+
+chapters.forEach(button => {
+  button.addEventListener('click', () => playOverview(Number(button.dataset.start)));
+});
+
+overview.addEventListener('timeupdate', () => {
+  const current = chapters.findLast(button => Number(button.dataset.start) <= overview.currentTime);
+  if (!current || current.hasAttribute('aria-current')) return;
+  chapters.forEach(button => button.removeAttribute('aria-current'));
+  current.setAttribute('aria-current', 'true');
+  chapterNote.textContent = current.dataset.summary;
 });
