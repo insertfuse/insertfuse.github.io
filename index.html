@@ -29,27 +29,163 @@
   <meta property="og:title" content="InsertFuse: Multi-Category Reference-Guided Image Insertion">
   <meta property="og:description" content="Unified multi-category insertion via IOPD, TAGC, Region-Balanced Flow Matching, and Reference CFG. arXiv:2608.06490">
   <meta property="og:url" content="https://insertfuse.github.io/">
-  <meta property="og:image" content="https://insertfuse.github.io/static/gallery/dog-result.webp">
+  <meta property="og:image" content="https://insertfuse.github.io/static/gallery/cat-result.webp">
   <meta name="twitter:card" content="summary_large_image">
   <title>InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion</title>
   <link rel="canonical" href="https://insertfuse.github.io/">
   <link rel="icon" href="data:,">
   <link rel="preload" as="font" href="static/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/site.css?v=7">
-  <script defer src="static/js/site.js?v=5"></script>
+  <link rel="stylesheet" href="static/css/site.css?v=8">
+  <script defer src="static/js/site.js?v=6"></script>
+  <script defer src="static/js/scene.js"></script>
+  <script defer src="static/js/transfer.js"></script>
+  <link rel="preload" as="image" href="static/gallery/cat-result.webp">
 </head>
 <body id="top">
-  <header class="wrap">
-    <a href="#top" class="brand">InsertFuse</a>
-    <nav aria-label="Page sections">
-      <a href="#method">Method</a><a href="#results">Results</a><a href="#ablation">Ablations</a><a href="#bibtex">Citation</a>
+  <header>
+    <a class="brand" href="#top">InsertFuse</a>
+    <nav id="nav" aria-label="Page sections">
+      <a href="#examples">Gallery</a><a href="#paper">Research</a><a href="#video">Film</a><a href="#method">Method</a><a href="#results">Results</a><a href="#bibtex">Cite</a>
     </nav>
-    <a class="paper-link" href="https://arxiv.org/abs/2608.06490">arXiv <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <a class="pill paper" href="https://arxiv.org/pdf/2608.06490">Read paper <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
   </header>
   <main>
-    <section class="wrap hero" aria-label="Project overview">
+    <section class="hero" aria-label="InsertFuse showcase">
+      <div class="world" data-key="cat">
+        <div class="atmosphere"></div>
+        <div class="shot">
+          <img id="result" src="static/gallery/cat-result.webp" fetchpriority="high" alt="Tabby cat in the woods">
+          <img id="mask" src="static/gallery/cat-source.webp" alt="" aria-hidden="true">
+        </div>
+        <div class="shade"></div>
+        <canvas aria-hidden="true"></canvas>
+      </div>
       <div class="intro">
-        <h1>Insert<span>Fuse</span><small>A Unified Framework for <span>Multi-Category</span> <span>Reference-Guided</span> Image Insertion</small></h1>
+        <p class="eyebrow">Reference-guided image insertion</p>
+        <h1>Insert<em>Fuse</em></h1>
+        <p class="intro-line">Take a subject from one image. Give it a new pose, scale and setting in another.</p>
+        <div class="actions">
+          <a class="pill play" id="watch" href="#video"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 2.8 17 10 4 17.2Z"/></svg>Watch film <span>01:00</span></a>
+          <a class="pill" href="https://github.com/guangzhaoli/InsertFuse">Code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="pill" href="https://huggingface.co/guangzhaoli/InsertFuse">Weights <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        </div>
+      </div>
+      <button class="reveal" aria-pressed="false" aria-label="Show masked scene">
+        <span class="ref-preview"><img src="static/gallery/cat-ref.webp" alt="Reference"></span>
+        <span class="reveal-label">Show mask</span>
+      </button>
+      <div class="hero-base">
+        <a class="explore" href="#transfer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>Explore</a>
+        <div class="reel" role="group" aria-label="Featured images">
+          <button data-scene="cat" aria-label="Tabby cat in the woods" aria-pressed="true"><img src="static/gallery/cat-result.webp" alt=""></button>
+          <button data-scene="puffer" aria-label="Light blue puffer jacket" aria-pressed="false"><img src="static/gallery/puffer-result.webp" alt=""></button>
+          <button data-scene="can" aria-label="Drink can next to a glass" aria-pressed="false"><img src="static/gallery/can-result.webp" alt=""></button>
+          <button data-scene="darkdress" aria-label="Woman in a candlelit room" aria-pressed="false"><img src="static/gallery/darkdress-result.webp" alt=""></button>
+          <button data-scene="dog" aria-label="Retriever sitting on a beach" aria-pressed="false"><img src="static/gallery/dog-result.webp" alt=""></button>
+        </div>
+        <div class="scene-count"><span aria-live="polite" id="scene-name">Animal</span> <b id="scene-index">01</b> / 05</div>
+        <button id="motion" aria-label="Pause animation"><svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10"/></svg></button>
+      </div>
+    </section>
+    <section id="transfer" aria-label="Jacket insertion demonstration">
+      <div class="transfer-frame">
+        <div class="transfer-copy">
+          <p class="eyebrow">Garment insertion</p>
+          <h2>Same jacket.<br><em>New pose.</em></h2>
+        </div>
+        <img class="jacket" src="static/gallery/puffer-ref.webp" alt="Reference puffer jacket">
+        <div class="model">
+          <img src="static/gallery/puffer-result.webp" alt="Blue jacket fitted around the wearer's hands">
+          <img class="blank" src="static/gallery/puffer-source.webp" alt="">
+        </div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="transfer-line">
+          <span>Reference</span><span>Masked scene</span><span>Result</span>
+          <input type="range" aria-label="Jacket insertion progress" min="0" max="100" value="0">
+        </div>
+      </div>
+    </section>
+    <section id="examples" class="gallery">
+      <div class="heading">
+        <div><p class="eyebrow">01 &nbsp; / &nbsp; Gallery</p><h2>One model.<br><em>Five categories.</em></h2></div>
+        <p>Open any image to see the reference. Drag the divider to compare the masked scene with the result.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter gallery">
+        <button aria-pressed="true">All</button><button aria-pressed="false">Animal</button><button aria-pressed="false">Human</button><button aria-pressed="false">Garment</button><button aria-pressed="false">Accessory</button><button aria-pressed="false">General object</button>
+        <a class="zoom" href="static/images/teaser.webp" aria-label="Figure 1. All examples">Figure 1 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+      <div class="wall">
+        <button class="work" data-key="puffer" data-category="Garment" aria-label="Compare · Light blue puffer jacket">
+          <img src="static/gallery/puffer-result.webp" alt="Light blue puffer jacket" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/puffer-ref.webp" alt="">Garment <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="dog" data-category="Animal" aria-label="Compare · Retriever sitting on a beach">
+          <img src="static/gallery/dog-result.webp" alt="Retriever sitting on a beach" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/dog-ref.webp" alt="">Animal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="sneakers" data-category="Accessory" aria-label="Compare · Pink sneakers">
+          <img src="static/gallery/sneakers-result.webp" alt="Pink sneakers" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/sneakers-ref.webp" alt="">Accessory <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="sequin" data-category="Human" aria-label="Compare · Woman holding sparklers">
+          <img src="static/gallery/sequin-result.webp" alt="Woman holding sparklers" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/sequin-ref.webp" alt="">Human <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="can" data-category="General object" aria-label="Compare · Drink can next to a glass">
+          <img src="static/gallery/can-result.webp" alt="Drink can next to a glass" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/can-ref.webp" alt="">General object <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="sunglasses" data-category="Accessory" aria-label="Compare · Sunglasses on a face">
+          <img src="static/gallery/sunglasses-result.webp" alt="Sunglasses on a face" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/sunglasses-ref.webp" alt="">Accessory <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="corgi" data-category="Animal" aria-label="Compare · Corgi against an orange backdrop">
+          <img src="static/gallery/corgi-result.webp" alt="Corgi against an orange backdrop" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/corgi-ref.webp" alt="">Animal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="sofa" data-category="General object" aria-label="Compare · Sofa in a living room">
+          <img src="static/gallery/sofa-result.webp" alt="Sofa in a living room" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/sofa-ref.webp" alt="">General object <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="tennis" data-category="Human" aria-label="Compare · Tennis player">
+          <img src="static/gallery/tennis-result.webp" alt="Tennis player" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/tennis-ref.webp" alt="">Human <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="cap" data-category="Accessory" aria-label="Compare · Floral cap">
+          <img src="static/gallery/cap-result.webp" alt="Floral cap" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/cap-ref.webp" alt="">Accessory <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="redtoy" data-category="General object" aria-label="Compare · Red toy on a car">
+          <img src="static/gallery/redtoy-result.webp" alt="Red toy on a car" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/redtoy-ref.webp" alt="">General object <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="darkdress" data-category="Human" aria-label="Compare · Woman in a candlelit room">
+          <img src="static/gallery/darkdress-result.webp" alt="Woman in a candlelit room" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/darkdress-ref.webp" alt="">Human <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="duck" data-category="General object" aria-label="Compare · Yellow rubber duck">
+          <img src="static/gallery/duck-result.webp" alt="Yellow rubber duck" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/duck-ref.webp" alt="">General object <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="limetee" data-category="Garment" aria-label="Compare · Lime T-shirt">
+          <img src="static/gallery/limetee-result.webp" alt="Lime T-shirt" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/limetee-ref.webp" alt="">Garment <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="cat" data-category="Animal" aria-label="Compare · Tabby cat in the woods">
+          <img src="static/gallery/cat-result.webp" alt="Tabby cat in the woods" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/cat-ref.webp" alt="">Animal <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+        <button class="work" data-key="anorak" data-category="Garment" aria-label="Compare · Purple anorak">
+          <img src="static/gallery/anorak-result.webp" alt="Purple anorak" loading="lazy">
+          <span><img loading="lazy" src="static/gallery/anorak-ref.webp" alt="">Garment <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+        </button>
+      </div>
+    </section>
+    <section id="paper" class="research">
+      <div class="wrap">
+        <p class="eyebrow">02 &nbsp; / &nbsp; Research</p>
+        <h2>InsertFuse: A Unified Framework for <span>Multi-Category</span> <em><span>Reference-Guided</span> Image Insertion</em></h2>
         <div class="authors">
           <span>Guangzhao Li<sup>1,2*</sup></span> <span>Qingyan Wei<sup>1*</sup></span> <span>Huayu Zheng<sup>1</sup></span>
           <span>Yige Zheng<sup>1</sup></span> <span>Chaoyang Zhang<sup>2,4</sup></span> <span>Jie Yang<sup>2,5</sup></span>
@@ -60,55 +196,17 @@
           <span><sup>3</sup>The Hong Kong Polytechnic University</span> <span><sup>4</sup>Xi'an Jiaotong University</span> <span><sup>5</sup>Wuhan University</span>
         </div>
         <p class="notes">* Equal contribution &nbsp; · &nbsp; † Corresponding author</p>
+
         <div class="actions">
-          <a class="button primary" href="https://arxiv.org/pdf/2608.06490"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></svg>Paper</a>
-          <a class="button" href="https://github.com/guangzhaoli/InsertFuse" title="InsertFuse inference code and examples"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Code</a>
-          <a class="button" href="https://huggingface.co/guangzhaoli/InsertFuse" title="InsertFuse weights on Hugging Face"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Weights</a>
-          <a class="button" href="#video" id="watch" aria-label="Play the InsertFuse introduction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg>Video</a>
+          <a class="pill" href="https://arxiv.org/pdf/2608.06490">Paper <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="pill" href="https://arxiv.org/abs/2608.06490">arXiv <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="pill" href="#bibtex">BibTeX ↓</a>
         </div>
-      </div>
-      <div class="demo" id="examples" aria-label="Interactive examples from Figure 1">
-        <div class="stage">
-          <div class="inputs">
-            <a class="zoom reference" href="static/gallery/dog-ref.webp"><img alt="Reference subject" src="static/gallery/dog-ref.webp"><span>Reference</span></a>
-            <a class="zoom source" href="static/gallery/dog-source.webp"><img alt="Source with the insertion region marked in gray" src="static/gallery/dog-source.webp"><span>Source + mask</span></a>
-          </div>
-          <a class="zoom output" href="static/gallery/dog-result.webp">
-            <img alt="Retriever sitting on a beach" src="static/gallery/dog-result.webp" fetchpriority="high">
-            <span>InsertFuse</span>
-            <svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
-          </a>
-        </div>
-        <div class="controls">
-          <div aria-live="polite" aria-atomic="true"><span id="count">01 / 16</span> <b id="category">Animal</b></div>
-          <a class="zoom grid-link" href="static/images/teaser.webp"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>View all</a>
-          <button aria-label="Previous example" id="prev"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-          <button aria-label="Next example" id="next"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="strip" role="group" aria-label="Choose an example">
-        <button data-key="dog" data-category="Animal" aria-pressed="true" aria-label="Animal · Retriever sitting on a beach"><img src="static/gallery/dog-result.webp" alt="Retriever sitting on a beach"></button>
-        <button data-key="sequin" data-category="Human" aria-pressed="false" aria-label="Human · Woman holding sparklers"><img src="static/gallery/sequin-result.webp" alt="Woman holding sparklers"></button>
-        <button data-key="sneakers" data-category="Accessory" aria-pressed="false" aria-label="Accessory · Pink sneakers"><img src="static/gallery/sneakers-result.webp" alt="Pink sneakers"></button>
-        <button data-key="duck" data-category="General object" aria-pressed="false" aria-label="General object · Yellow rubber duck"><img src="static/gallery/duck-result.webp" alt="Yellow rubber duck"></button>
-        <button data-key="sunglasses" data-category="Accessory" aria-pressed="false" aria-label="Accessory · Sunglasses on a face"><img src="static/gallery/sunglasses-result.webp" alt="Sunglasses on a face"></button>
-        <button data-key="can" data-category="General object" aria-pressed="false" aria-label="General object · Drink can next to a glass"><img src="static/gallery/can-result.webp" alt="Drink can next to a glass"></button>
-        <button data-key="tennis" data-category="Human" aria-pressed="false" aria-label="Human · Tennis player"><img src="static/gallery/tennis-result.webp" alt="Tennis player"></button>
-        <button data-key="puffer" data-category="Garment" aria-pressed="false" aria-label="Garment · Light blue puffer jacket"><img src="static/gallery/puffer-result.webp" alt="Light blue puffer jacket"></button>
-        <button data-key="corgi" data-category="Animal" aria-pressed="false" aria-label="Animal · Corgi against an orange backdrop"><img src="static/gallery/corgi-result.webp" alt="Corgi against an orange backdrop"></button>
-        <button data-key="sofa" data-category="General object" aria-pressed="false" aria-label="General object · Sofa in a living room"><img src="static/gallery/sofa-result.webp" alt="Sofa in a living room"></button>
-        <button data-key="limetee" data-category="Garment" aria-pressed="false" aria-label="Garment · Lime T-shirt"><img src="static/gallery/limetee-result.webp" alt="Lime T-shirt"></button>
-        <button data-key="redtoy" data-category="General object" aria-pressed="false" aria-label="General object · Red toy on a car"><img src="static/gallery/redtoy-result.webp" alt="Red toy on a car"></button>
-        <button data-key="cap" data-category="Accessory" aria-pressed="false" aria-label="Accessory · Floral cap"><img src="static/gallery/cap-result.webp" alt="Floral cap"></button>
-        <button data-key="cat" data-category="Animal" aria-pressed="false" aria-label="Animal · Tabby cat in the woods"><img src="static/gallery/cat-result.webp" alt="Tabby cat in the woods"></button>
-        <button data-key="anorak" data-category="Garment" aria-pressed="false" aria-label="Garment · Purple anorak"><img src="static/gallery/anorak-result.webp" alt="Purple anorak"></button>
-        <button data-key="darkdress" data-category="Human" aria-pressed="false" aria-label="Human · Woman in a candlelit room"><img src="static/gallery/darkdress-result.webp" alt="Woman in a candlelit room"></button>
       </div>
     </section>
-
-    <section id="video" class="wrap section" aria-labelledby="video-title">
+    <section id="video" class="film section" aria-labelledby="video-title">
       <div class="video-heading">
-        <h2 id="video-title">Video overview</h2>
+        <h2 id="video-title">The <em>film.</em></h2>
         <span>1:00</span>
       </div>
       <video id="overview" controls playsinline preload="none" width="1920" height="1080"
@@ -126,8 +224,9 @@
     </section>
 
     <section id="method" class="wrap section">
+      <p class="eyebrow">03 &nbsp; / &nbsp; Method</p>
       <div class="lead">
-        <h2>Five experts, <br>one student</h2>
+        <h2>Five experts,<br> <em>one student.</em></h2>
         <p id="abstract">A jacket needs to follow a new pose. Sunglasses need to keep their shape and fit a different face. InsertFuse trains separate experts for accessories, animals, garments, general objects and people, then distills their skills into one model that generates only the selected region.</p>
       </div>
       <figure id="highlights">
@@ -145,7 +244,8 @@
     </section>
 
     <section id="results" class="wrap section">
-      <h2>Results</h2>
+      <p class="eyebrow">04 &nbsp; / &nbsp; Results</p>
+      <h2>Side by <em>side.</em></h2>
       <figure id="qualitative">
         <a class="zoom" href="static/images/qualitative.webp"><img src="static/images/qualitative.webp" width="1747" height="1280" loading="lazy" alt="Reference and masked source alongside seven methods across five insertion examples"></a>
         <figcaption>Figure 3 · Gray marks the insertion region. Select the figure to inspect texture, identity and occlusion at full size.</figcaption>
@@ -208,7 +308,7 @@
 
     <section id="ablation" class="wrap section">
       <div class="lead">
-        <h2>Region-only sampling</h2>
+        <h2>Region-only <em>sampling.</em></h2>
         <div><p>The region-only student takes <strong>8.2 seconds</strong> per sample, compared with 34.3 seconds for the full-image IOPD student. That’s a <strong>4.2× speedup</strong> with a small change in DINO-I, from 0.7160 to 0.7148.</p>
         <p class="caption">Revised manuscript · 40 sampling steps on one H200. The linked arXiv v1 predates this experiment.</p></div>
       </div>
@@ -242,7 +342,7 @@
       </div>
     </section>
     <section id="bibtex" class="wrap section">
-      <div class="cite"><h2>Citation</h2><button class="button" id="copy" aria-live="polite">Copy BibTeX</button></div>
+      <div class="cite"><h2>Cite <em>InsertFuse.</em></h2><button class="button" id="copy" aria-live="polite">Copy BibTeX</button></div>
 <pre><code id="bibtex-code">@misc{li2026insertfuse,
   title         = {InsertFuse: A Unified Framework for Multi-Category
                    Reference-Guided Image Insertion},
@@ -258,7 +358,25 @@
     </section>
   </main>
   <footer class="wrap"><span>© 2026 InsertFuse authors · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span><a href="https://github.com/insertfuse/insertfuse.github.io">Website source ↗</a></footer>
-  <dialog aria-label="Image viewer">
+  <dialog id="compare" aria-label="Compare example">
+    <div class="compare-head">
+      <span id="count"></span><b id="category"></b>
+      <button id="prev" aria-label="Previous example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button id="next" aria-label="Next example"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button id="dismiss" aria-label="Close comparison">×</button>
+    </div>
+    <div class="compare-grid">
+      <div class="subject"><img alt="Reference subject"><span>Reference</span></div>
+      <div class="wipe">
+        <img class="after" alt="Insertion result">
+        <img class="before" alt="Masked scene">
+        <span>Mask</span><span>Result</span>
+        <i aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="42" aria-label="Masked portion">
+      </div>
+    </div>
+    <div class="compare-footer"><span>Drag to compare</span><a class="zoom" aria-label="Uncropped InsertFuse result" href="static/gallery/dog-result.webp">Full result <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+  </dialog>
+  <dialog id="lightbox" aria-label="Image viewer">
     <div class="tools"><button id="enlarge">Full size</button><button id="close">Close ×</button></div>
     <div class="viewer"><img alt=""></div>
   </dialog>

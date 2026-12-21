@@ -1,37 +1,85 @@
-const strip = document.querySelector('.strip');
-const examples = [...strip.querySelectorAll('button')];
-const stage = document.querySelector('.stage');
-let current = 0;
-
-function showExample(index) {
-  examples[current].setAttribute('aria-pressed', 'false');
-  current = (index + examples.length) % examples.length;
-  const selected = examples[current];
-  selected.setAttribute('aria-pressed', 'true');
-  const {key, category} = selected.dataset;
-  const thumb = selected.querySelector('img');
-  stage.classList.toggle('nonsquare', thumb.naturalHeight !== thumb.naturalWidth);
-  for (const [selector, kind] of [['.source', 'source'], ['.reference', 'ref'], ['.output', 'result']]) {
-    const link = stage.querySelector(selector);
-    link.href = 'static/gallery/' + key + '-' + kind + '.webp';
-    link.querySelector('img').src = link.href;
-  }
-  stage.querySelector('.output img').alt = thumb.alt;
-  document.querySelector('#category').textContent = category;
-  document.querySelector('#count').textContent = String(current + 1).padStart(2, '0') + ' / ' + examples.length;
-  strip.scrollLeft += selected.getBoundingClientRect().left - strip.getBoundingClientRect().left
-    - (strip.clientWidth - selected.clientWidth) / 2;
+const select = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const header = select('header');
+const menu = select('#menu');
+function toggleMenu(open) {
+  header.classList.toggle('open', open);
+  menu.textContent = open ? 'Close' : 'Menu';
+  menu.setAttribute('aria-expanded', open);
 }
-
-examples.forEach((button, index) => button.addEventListener('click', () => showExample(index)));
-document.querySelector('#prev').addEventListener('click', () => showExample(current - 1));
-document.querySelector('#next').addEventListener('click', () => showExample(current + 1));
-document.querySelector('.hero').addEventListener('keydown', event => {
-  if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  showExample(current + (event.key === 'ArrowLeft' ? -1 : 1));
-  if (strip.contains(event.target)) examples[current].focus({preventScroll: true});
+menu.onclick = () => toggleMenu(!header.classList.contains('open'));
+header.addEventListener('click', event => {
+  if (event.target.closest('a')) toggleMenu(false);
 });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') toggleMenu(false);
+});
+const sections = all('section[id]');
+const navLinks = all('nav a');
+function scrollPage() {
+  header.classList.toggle('pinned', scrollY > 50);
+  const current = sections.findLast(section => section.getBoundingClientRect().top < innerHeight * .4);
+  for (const link of navLinks) link.classList.toggle('active', link.hash === '#' + current?.id);
+}
+addEventListener('scroll', scrollPage, {passive:true});
+scrollPage();
+
+const gallery = all('.work');
+const path = (key,type) => 'static/gallery/' + key + '-' + type + '.webp';
+const compare = select('#compare');
+const wipe = select('.wipe');
+const handle = select('.wipe input');
+let current;
+function split(value) {
+  handle.value = value;
+  wipe.style.setProperty('--pos',value + '%');
+}
+handle.oninput = () => split(handle.value);
+function showWork(work) {
+  current = work;
+  const visible = gallery.filter(b => !b.hidden);
+  const {key,category} = work.dataset;
+  select('#count').textContent = (visible.indexOf(work) + 1) + ' / ' + visible.length;
+  select('#category').textContent = category;
+  select('.subject img').src = path(key,'ref');
+  select('.before').src = path(key,'source');
+  select('.after').src = select('.compare-footer a').href = path(key,'result');
+  select('.after').alt = work.querySelector('img').alt;
+  split(40);
+  if (!compare.open) compare.showModal();
+}
+function step(direction) {
+  const visible = gallery.filter(b => !b.hidden);
+  showWork(visible[(visible.indexOf(current) + direction + visible.length) % visible.length]);
+}
+gallery.forEach((work,i) => {
+  work.onclick = () => showWork(work);
+  work.style.setProperty('--delay', (i % 4) * 65 + 'ms');
+});
+select('#dismiss').onclick = () => compare.close();
+select('#prev').onclick = () => step(-1);
+select('#next').onclick = () => step(1);
+compare.onclick = e => { if(e.target === compare) compare.close(); };
+compare.onkeydown = e => {
+  if(e.target === handle) return;
+  if(e.key === 'ArrowRight') step(1);
+  if(e.key === 'ArrowLeft') step(-1);
+};
+const filters = all('.filters button');
+filters.forEach((button,index) => button.onclick = () => {
+  filters.forEach(b => b.setAttribute('aria-pressed', b === button));
+  select('.wall').classList.toggle('filtered',index !== 0);
+  gallery.forEach(work => work.hidden = index !== 0 && work.dataset.category !== button.textContent);
+});
+if('IntersectionObserver' in window){
+  const appear = new IntersectionObserver(entries => {
+    for (const entry of entries) if(entry.isIntersecting) {
+      entry.target.classList.add(entry.target.matches('.work') ? 'entered' : 'seen');
+      appear.unobserve(entry.target);
+    }
+  });
+  [...gallery,...sections].forEach(el=>appear.observe(el));
+}
 
 const datasets = document.querySelectorAll('.switch button');
 function showDataset(selected) {
@@ -44,7 +92,7 @@ datasets.forEach(button => button.addEventListener('click', () => showDataset(bu
 showDataset(datasets[0]);
 document.body.classList.add('ready');
 
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('#lightbox');
 const viewer = dialog.querySelector('.viewer');
 const image = viewer.querySelector('img');
 const enlarge = document.querySelector('#enlarge');
