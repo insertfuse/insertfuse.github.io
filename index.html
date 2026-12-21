@@ -33,12 +33,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>InsertFuse: A Unified Framework for Multi-Category Reference-Guided Image Insertion</title>
   <link rel="canonical" href="https://insertfuse.github.io/">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312130f'/%3E%3Ctext x='16' y='24' font-family='Times New Roman,serif' font-style='italic' font-size='25' text-anchor='middle' fill='%23ffcd8b'%3EF%3C/text%3E%3C/svg%3E">
   <link rel="preload" as="font" href="static/fonts/inter.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="static/css/site.css?v=9">
-  <script defer src="static/js/site.js?v=6"></script>
+  <link rel="stylesheet" href="static/css/site.css?v=10">
+  <script defer src="static/js/site.js?v=7"></script>
   <script defer src="static/js/scene.js?v=2"></script>
   <script defer src="static/js/transfer.js?v=2"></script>
+  <script defer src="static/js/labs.js?v=1"></script>
+  <script defer src="static/js/results.js?v=1"></script>
   <link rel="preload" as="image" href="static/gallery/cat-result.webp">
 </head>
 <body id="top">
@@ -119,6 +121,21 @@
         <button data-start="38"><span>0:38</span>Experts</button>
         <button data-start="41"><span>0:41</span>Distillation</button>
       </div>
+    </section>
+    <section id="abstract" class="abstract" aria-labelledby="abstract-title">
+      <div class="abstract-body">
+        <h2 id="abstract-title">Abstract</h2>
+        <div>
+          <p>We present <strong>InsertFuse</strong>, a unified framework for multi-category reference-guided image insertion. Its key idea is to decouple category-specific expertise learning from cross-category capability consolidation. InsertFuse first trains specialized experts for different insertion categories and then introduces <strong>Insertion On-Policy Distillation (IOPD)</strong> to consolidate their capabilities into a single student. By querying the matched expert at states visited by the student, IOPD preserves category-specific insertion behavior while mitigating the cross-category interference caused by direct joint training. Since the student generates only the tokens within the insertion region, while the full-image experts supervise it in complete scene context, IOPD also substantially reduces inference time.</p>
+          <p>To improve spatial control, we propose <strong>Token-Aligned Geometry Conditioning (TAGC)</strong>, which maps mask-derived geometric cues to the visual token grid, and <strong>Region-Balanced Flow Matching</strong>, which separately normalizes prediction errors inside and outside the insertion region to prevent background-dominated and scale-dependent supervision. We further introduce <strong>Reference CFG</strong> to isolate and strengthen the guidance induced by the visual reference under fixed context and geometry conditions, with IOPD transferring this enhanced supervision into the unified student. Extensive experiments on the public AnyInsertion benchmark and our multi-category test set demonstrate state-of-the-art performance on most metrics, showing strong reference fidelity and generation quality across diverse insertion categories.</p>
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>insertion categories, handled by one student model</dt><dd>5</dd></div>
+        <div><dt>to sample one image on an H200, 4.2× faster than the full-image student</dt><dd>8.2 s</dd></div>
+        <div><dt>of the overall-quality votes in a user study of seven methods</dt><dd>55.4%</dd></div>
+        <div><dt>test cases, each with a real photograph as ground truth</dt><dd>1,000</dd></div>
+      </dl>
     </section>
     <section id="transfer" aria-label="Red plush toy insertion demonstration">
       <div class="transfer-frame">
@@ -215,11 +232,48 @@
       </div>
     </section>
 
+    <section id="why" class="wrap section" data-nav="method">
+      <p class="eyebrow">02 &nbsp; / &nbsp; Motivation</p>
+      <div class="lead">
+        <h2>Five tasks,<br> <em>five directions.</em></h2>
+        <p>Joint training updates one set of weights for every category. We compared the gradients of all five categories on the same jointly trained checkpoint. Seven of the ten pairs barely agree, and two pull against each other on average.</p>
+      </div>
+      <div class="conflict">
+        <figure id="gradients">
+          <div class="switch" role="group" aria-label="Gradient measurement">
+            <button aria-pressed="true" data-matrix="cosine">Mean cosine similarity</button>
+            <button aria-pressed="false" data-matrix="negative">Share of negative measurements</button>
+          </div>
+          <table class="heat" aria-label="Agreement between category gradients">
+            <thead><tr><td></td><th scope="col">Accessory</th><th scope="col">Garment</th><th scope="col">Human</th><th scope="col">Animal</th><th scope="col">Object</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Accessory</th><td></td><td data-cosine="0.08" data-negative="20">0.08</td><td data-cosine="-0.08" data-negative="60">−0.08</td><td data-cosine="0.07" data-negative="0">0.07</td><td data-cosine="0.04" data-negative="20">0.04</td></tr>
+              <tr><th scope="row">Garment</th><td data-cosine="0.08" data-negative="20">0.08</td><td></td><td data-cosine="-0.14" data-negative="80">−0.14</td><td data-cosine="0.01" data-negative="40">0.01</td><td data-cosine="0.19" data-negative="20">0.19</td></tr>
+              <tr><th scope="row">Human</th><td data-cosine="-0.08" data-negative="60">−0.08</td><td data-cosine="-0.14" data-negative="80">−0.14</td><td></td><td data-cosine="0.21" data-negative="20">0.21</td><td data-cosine="0.03" data-negative="40">0.03</td></tr>
+              <tr><th scope="row">Animal</th><td data-cosine="0.07" data-negative="0">0.07</td><td data-cosine="0.01" data-negative="40">0.01</td><td data-cosine="0.21" data-negative="20">0.21</td><td></td><td data-cosine="0.08" data-negative="40">0.08</td></tr>
+              <tr><th scope="row">Object</th><td data-cosine="0.04" data-negative="20">0.04</td><td data-cosine="0.19" data-negative="20">0.19</td><td data-cosine="0.03" data-negative="40">0.03</td><td data-cosine="0.08" data-negative="40">0.08</td><td></td></tr>
+            </tbody>
+          </table>
+          <figcaption aria-live="polite">Human and garment gradients conflict most often. Their mean cosine is −0.14, and it is negative in 80% of the measurements.</figcaption>
+        </figure>
+        <div class="cost">
+          <h3>What it costs</h3>
+          <p>On the same backbone and at the same sampling cost, a jointly trained model falls well behind a student distilled from separate experts.</p>
+          <dl>
+            <div><dt>DINO-I ↑</dt><dd>0.6478</dd><dd><strong>0.7160</strong></dd></div>
+            <div><dt>PSNR ↑</dt><dd>19.36</dd><dd><strong>24.39</strong></dd></div>
+            <div><dt>LPIPS ↓</dt><dd>0.1746</dd><dd><strong>0.0789</strong></dd></div>
+            <div class="legend"><dt></dt><dd>Joint training</dd><dd>IOPD, full image</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
     <section id="method" class="wrap section">
-      <p class="eyebrow">02 &nbsp; / &nbsp; Method</p>
+      <p class="eyebrow">03 &nbsp; / &nbsp; Method</p>
       <div class="lead">
         <h2>Five experts,<br> <em>one student.</em></h2>
-        <p id="abstract">A jacket needs to follow a new pose. Sunglasses need to keep their shape and fit a different face. InsertFuse trains separate experts for accessories, animals, garments, general objects and people, then distills their skills into one model that generates only the selected region.</p>
+        <p>A jacket needs to follow a new pose. Sunglasses need to keep their shape and fit a different face. InsertFuse trains separate experts for accessories, animals, garments, general objects and people, then distills their skills into one model that generates only the selected region.</p>
       </div>
       <figure id="highlights">
         <video id="architecture" muted playsinline preload="none" controls width="2612" height="1190"
@@ -233,18 +287,137 @@
         </div>
         <figcaption>Figure 2 · The insertion model builds up from the inputs on the left. On the right, the accessory expert guides the student as it inserts a bracelet.</figcaption>
       </figure>
+
+      <div class="parts">
+      <article class="part" id="tagc">
+        <div class="part-copy">
+          <h3>Token-Aligned Geometry Conditioning</h3>
+          <p>The mask becomes three maps: which tokens to generate, how far each one sits from the edge, and where the edge is. A small encoder adds them to the target tokens, so the sequence stays the same length.</p>
+          <p class="math"><i>G</i>(<i>M</i>) = [ <i>M</i>, tanh(<i>D</i>/<i>τ</i>), exp(−|<i>D</i>|/<i>τ</i>) ]</p>
+          <dl class="delta"><div><dt>PSNR ↑</dt><dd><strong>23.92</strong></dd><dd>Baseline 23.47</dd></div><div><dt>SSIM ↑</dt><dd><strong>0.8894</strong></dd><dd>Baseline 0.8819</dd></div><div><dt>LPIPS ↓</dt><dd><strong>0.0878</strong></dd><dd>Baseline 0.0941</dd></div></dl>
+          <div class="evidence">
+            <figure><img src="static/ablation/tagc-without.webp" width="720" height="720" loading="lazy" alt="Beige cap on a head, Without TAGC"><figcaption>Without TAGC</figcaption></figure>
+            <figure><img src="static/ablation/tagc-with.webp" width="720" height="720" loading="lazy" alt="Beige cap on a head, With TAGC"><figcaption>With TAGC</figcaption></figure>
+          </div>
+        </div>
+        <div class="lab" id="geometry">
+          <div class="lab-tools">
+            <div class="scenes" role="group" aria-label="Mask"><button data-scene="cat" aria-pressed="true" aria-label="Cat"><img src="static/gallery/cat-result.webp" alt="" loading="lazy"></button><button data-scene="can" aria-pressed="false" aria-label="Drink can"><img src="static/gallery/can-result.webp" alt="" loading="lazy"></button><button data-scene="dog" aria-pressed="false" aria-label="Retriever"><img src="static/gallery/dog-result.webp" alt="" loading="lazy"></button><button data-scene="redtoy" aria-pressed="false" aria-label="Red toy"><img src="static/gallery/redtoy-result.webp" alt="" loading="lazy"></button></div>
+            <label>Falloff <i>τ</i> <input type="range" min="4" max="64" step="4" value="16"> <output>16 px</output></label>
+          </div>
+          <div class="maps">
+            <figure><img src="static/gallery/cat-source.webp" alt="Masked scene" loading="lazy"><i class="cell"></i><figcaption>Masked scene</figcaption></figure>
+            <figure><canvas width="64" height="64"></canvas><i class="cell"></i><figcaption>Occupancy <b></b></figcaption></figure>
+            <figure><canvas width="64" height="64"></canvas><i class="cell"></i><figcaption>Signed distance <b></b></figcaption></figure>
+            <figure><canvas width="64" height="64"></canvas><i class="cell"></i><figcaption>Boundary <b></b></figcaption></figure>
+          </div>
+          <p class="caption">Computed in your browser from the example's mask on the 64 × 64 token grid of a 1024 × 1024 image. Point at a token to read its values. InsertFuse uses <i>τ</i> = 16.</p>
+        </div>
+      </article>
+
+      <article class="part flip" id="rbfm">
+        <div class="part-copy">
+          <h3>Region-Balanced Flow Matching</h3>
+          <p>The watch in the comparison below covers 3% of its photo. Averaged over the whole image, its error hardly counts. RBFM averages the error inside and outside the region separately, then combines them 3 to 1, so the region keeps the same weight at any size.</p>
+          <dl class="delta"><div><dt>PSNR ↑</dt><dd><strong>24.06</strong></dd><dd>Baseline 23.47</dd></div><div><dt>LPIPS ↓</dt><dd><strong>0.0848</strong></dd><dd>Baseline 0.0941</dd></div><div><dt>FID ↓</dt><dd><strong>1.46</strong></dd><dd>Baseline 1.58</dd></div></dl>
+        </div>
+        <div>
+          <div class="evidence">
+            <figure><img src="static/ablation/rbfm-without.webp" width="720" height="720" loading="lazy" alt="Star bracelet on a wrist, Without RBFM"><figcaption>Without RBFM</figcaption></figure>
+            <figure><img src="static/ablation/rbfm-with.webp" width="720" height="720" loading="lazy" alt="Star bracelet on a wrist, With RBFM"><figcaption>With RBFM</figcaption></figure>
+          </div>
+          <div class="lab" id="balance">
+            <label>Region covers <output>5%</output> of the image<input type="range" min="1" max="60" value="5"></label>
+            <div class="balance-view">
+              <div class="area" aria-hidden="true"><i></i></div>
+              <div class="bars" role="img" aria-label="Loss weight on the insertion region">
+                <div><span>Global average</span><i><b></b></i><em>5%</em></div>
+                <div><span>Fixed 3 : 1 weights</span><i><b></b></i><em>14%</em></div>
+                <div class="ours"><span>RBFM</span><i><b></b></i><em>75%</em></div>
+              </div>
+            </div>
+            <p class="caption">Loss weight on the insertion region</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="part" id="refcfg">
+        <div class="part-copy">
+          <h3>Reference CFG</h3>
+          <p>Each expert predicts twice, with and without the reference. The difference points toward the subject's appearance. We amplify it only inside the region, only in the early noisy steps, and without the part that just rescales the image. That keeps logos and texture while avoiding oversaturated color.</p>
+          <dl class="delta"><div><dt>DINO-I ↑</dt><dd><strong>0.7076</strong></dd><dd>Baseline 0.6889</dd></div><div><dt>CLIP-I ↑</dt><dd><strong>0.8999</strong></dd><dd>Baseline 0.8926</dd></div><div><dt>Time ↓</dt><dd><strong class="flat">42.3 s</strong></dd><dd>Baseline 34.3 s</dd></div></dl>
+          <div class="schedule" role="img" aria-label="Reference guidance is on from t = 1 to t = 0.75 and off from t = 0.75 to t = 0">
+            <div><span>Guided</span><span>Plain conditional prediction</span></div>
+            <p><span><i>t</i> = 1</span><span>0.75</span><span>0</span></p>
+          </div>
+          <p class="caption">The second pass costs the experts time. The student learns the guided result, so it never needs one.</p>
+        </div>
+        <div class="lab swap">
+          <div class="swap-stage">
+            <img class="shown" src="static/ablation/cfg-1.webp" width="520" height="520" loading="lazy" alt="Reference guidance strength">
+            <div class="swap-ref"><img src="static/ablation/cfg-ref.webp" loading="lazy" alt="Blue beanie with a neff label"><span>Reference</span></div>
+          </div>
+          <div class="switch" role="group" aria-label="Reference guidance strength"><button aria-pressed="true" data-src="static/ablation/cfg-1.webp"><i>s</i><sub>r</sub> = 1</button><button aria-pressed="false" data-src="static/ablation/cfg-2.webp"><i>s</i><sub>r</sub> = 2</button><button aria-pressed="false" data-src="static/ablation/cfg-4.webp"><i>s</i><sub>r</sub> = 4</button></div>
+        </div>
+      </article>
+
+      <article class="part flip" id="iopd">
+        <div class="part-copy">
+          <h3>Insertion On&#8209;Policy Distillation</h3>
+          <p>The student follows its own sampling path. At every state it visits, the expert for that category supplies the target velocity, with Reference CFG already applied. Five frozen experts end up in one set of weights.</p>
+          <p class="math">ℒ = 𝔼<sub><i>n</i></sub> ‖ <i>S</i><sub><i>θ</i></sub>(<i>x<sub>n</sub></i>, <i>t<sub>n</sub></i>) − sg[ <i>v</i><sup>ref</sup><sub><i>k</i></sub>(<i>z̄<sub>n</sub></i>, <i>t<sub>n</sub></i>) ] ‖²<sub>Ω</sub></p>
+          <p>Joint training flattens the pendant. The accessory expert restores the heart, and the unified student keeps it.</p>
+        </div>
+        <div class="lab swap">
+          <div class="swap-stage">
+            <img class="shown" src="static/ablation/iopd-student.webp" width="520" height="520" loading="lazy" alt="Training strategy">
+            <div class="swap-ref"><img src="static/ablation/iopd-ref.webp" loading="lazy" alt="Red heart pendant on a gold chain"><span>Reference</span></div>
+          </div>
+          <div class="switch" role="group" aria-label="Training strategy"><button aria-pressed="false" data-src="static/ablation/iopd-joint.webp">Joint training</button><button aria-pressed="false" data-src="static/ablation/iopd-expert.webp">Accessory expert</button><button aria-pressed="true" data-src="static/ablation/iopd-student.webp">IOPD student</button></div>
+        </div>
+      </article>
+      </div>
+      <p class="caption figures">Numbers compare each component with the baseline experts on the multi-category test set. Full figures: <a class="zoom" href="static/images/ablation_tagc.webp" aria-label="Figure 4. TAGC and RBFM ablations">Figure 4</a> and <a class="zoom" href="static/images/ablation_cfg.webp" aria-label="Figure 5. Reference CFG and IOPD ablations">Figure 5</a>.</p>
     </section>
 
     <section id="results" class="wrap section">
-      <p class="eyebrow">03 &nbsp; / &nbsp; Results</p>
+      <p class="eyebrow">04 &nbsp; / &nbsp; Results</p>
       <h2>Side by <em>side.</em></h2>
-      <figure id="qualitative">
-        <a class="zoom" href="static/images/qualitative.webp"><img src="static/images/qualitative.webp" width="1747" height="1280" loading="lazy" alt="Reference and masked source alongside seven methods across five insertion examples"></a>
-        <figcaption>Figure 3 · Gray marks the insertion region. Select the figure to inspect texture, identity and occlusion at full size.</figcaption>
-      </figure>
+      <div id="versus">
+        <div class="cases" role="group" aria-label="Comparison example">
+          <button data-case="watch" data-note="Only InsertFuse turns the watch to match the wrist while keeping the dial and strap." aria-pressed="true"><img src="static/compare/watch-ref.webp" alt="" loading="lazy"><span>Watch<small>Accessory</small></span></button>
+          <button data-case="shorts" data-note="The lettering, the green center panel and the waistband all stay in place." aria-pressed="false"><img src="static/compare/shorts-ref.webp" alt="" loading="lazy"><span>Shorts<small>Garment</small></span></button>
+          <button data-case="person" data-note="The face and printed shirt carry over while the raised arm follows the target pose." aria-pressed="false"><img src="static/compare/person-ref.webp" alt="" loading="lazy"><span>Person<small>Human</small></span></button>
+          <button data-case="wardrobe" data-note="The paneled doors match the reference, and the lamp stays in front of them." aria-pressed="false"><img src="static/compare/wardrobe-ref.webp" alt="" loading="lazy"><span>Wardrobe<small>General object</small></span></button>
+          <button data-case="bracelet" data-note="The double chain and star ornaments survive in a region that covers under 5% of the photo." aria-pressed="false"><img src="static/compare/bracelet-ref.webp" alt="" loading="lazy"><span>Bracelet<small>Accessory</small></span></button>
+        </div>
+        <div class="versus-inputs">
+          <figure><img id="versus-ref" src="static/compare/watch-ref.webp" loading="lazy" alt="Reference"><figcaption>Reference</figcaption></figure>
+          <figure><img id="versus-source" src="static/compare/watch-source.webp" loading="lazy" alt="Masked scene"><figcaption>Masked scene</figcaption></figure>
+        </div>
+        <div class="wipe">
+          <img class="after" src="static/compare/watch-insertfuse.webp" width="600" height="800" loading="lazy" alt="InsertFuse result">
+          <img class="before" src="static/compare/watch-insert-anything.webp" loading="lazy" alt="Insert Anything result">
+          <span>Insert Anything</span><span>InsertFuse</span>
+          <i aria-hidden="true"></i>
+          <input type="range" min="0" max="100" value="50" aria-label="Portion showing the other method">
+        </div>
+        <div class="rivals">
+          <p id="versus-note" aria-live="polite">Only InsertFuse turns the watch to match the wrist while keeping the dial and strap.</p>
+          <div role="group" aria-label="Compare InsertFuse with">
+            <button data-method="insert-anything" aria-pressed="true">Insert Anything</button>
+            <button data-method="a2-edit" aria-pressed="false">A²-Edit</button>
+            <button data-method="anydoor" aria-pressed="false">AnyDoor</button>
+            <button data-method="flux-kontext" aria-pressed="false">FLUX.1 Kontext</button>
+            <button data-method="qwen-edit-2511" aria-pressed="false">Qwen-Image-Edit-2511</button>
+            <button data-method="qwen-image-2" aria-pressed="false">Qwen-Image-2.0</button>
+          </div>
+          <a class="zoom" href="static/images/qualitative.webp" aria-label="Figure 3. Seven methods on five insertion examples">All methods side by side, Figure 3 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        </div>
+      </div>
       <h3>Benchmark comparison</h3>
       <p>InsertFuse leads on four of six metrics on each benchmark. The multi-category test set includes 1,000 cases, with 200 per category.</p>
-      <div class="switch" role="group" aria-label="Evaluation dataset">
+      <div class="switch datasets" role="group" aria-label="Evaluation dataset">
         <button aria-pressed="true" aria-controls="any">AnyInsertion</button>
         <button aria-pressed="false" aria-controls="multi">Multi-category</button>
       </div>
@@ -253,12 +426,12 @@
           <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th></tr></thead>
           <tbody>
             <tr><th scope="row">AnyDoor</th><td>0.6939</td><td>0.8544</td><td>17.77</td><td>0.6902</td><td>0.2553</td><td>4.75</td></tr>
-            <tr><th scope="row">Insert Anything</th><td><strong>0.7884</strong></td><td>0.9070</td><td>23.83</td><td>0.8687</td><td><strong>0.0855</strong></td><td>1.55</td></tr>
+            <tr><th scope="row">Insert Anything</th><td><strong>0.7884</strong></td><td><u>0.9070</u></td><td><u>23.83</u></td><td><u>0.8687</u></td><td><strong>0.0855</strong></td><td><u>1.55</u></td></tr>
             <tr><th scope="row">A²-Edit</th><td>0.7586</td><td>0.8965</td><td>22.25</td><td>0.8427</td><td>0.1127</td><td>2.31</td></tr>
             <tr><th scope="row">FLUX.1 Kontext</th><td>0.7219</td><td>0.8771</td><td>20.58</td><td>0.8366</td><td>0.1339</td><td>3.87</td></tr>
             <tr><th scope="row">Qwen-Image-Edit-2511</th><td>0.7705</td><td>0.8987</td><td>21.73</td><td>0.8090</td><td>0.1158</td><td>1.82</td></tr>
             <tr><th scope="row">Qwen-Image-2.0</th><td>0.7671</td><td>0.8954</td><td>21.66</td><td>0.8074</td><td>0.1175</td><td>1.98</td></tr>
-            <tr><th scope="row">InsertFuse</th><td>0.7838</td><td><strong>0.9156</strong></td><td><strong>24.26</strong></td><td><strong>0.8850</strong></td><td>0.0948</td><td><strong>1.49</strong></td></tr>
+            <tr><th scope="row">InsertFuse</th><td><u>0.7838</u></td><td><strong>0.9156</strong></td><td><strong>24.26</strong></td><td><strong>0.8850</strong></td><td><u>0.0948</u></td><td><strong>1.49</strong></td></tr>
           </tbody>
         </table>
       </div>
@@ -267,26 +440,30 @@
           <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th></tr></thead>
           <tbody>
             <tr><th scope="row">AnyDoor</th><td>0.6331</td><td>0.8769</td><td>18.57</td><td>0.7606</td><td>0.1999</td><td>1.98</td></tr>
-            <tr><th scope="row">Insert Anything</th><td>0.7009</td><td>0.8996</td><td>24.35</td><td><strong>0.8997</strong></td><td>0.0825</td><td><strong>1.35</strong></td></tr>
+            <tr><th scope="row">Insert Anything</th><td><u>0.7009</u></td><td><u>0.8996</u></td><td><u>24.35</u></td><td><strong>0.8997</strong></td><td><u>0.0825</u></td><td><strong>1.35</strong></td></tr>
             <tr><th scope="row">A²-Edit</th><td>0.6836</td><td>0.8926</td><td>23.56</td><td>0.8930</td><td>0.0924</td><td>1.48</td></tr>
             <tr><th scope="row">FLUX.1 Kontext</th><td>0.5170</td><td>0.8525</td><td>20.45</td><td>0.8820</td><td>0.1126</td><td>1.84</td></tr>
             <tr><th scope="row">Qwen-Image-Edit-2511</th><td>0.6164</td><td>0.8670</td><td>19.16</td><td>0.7492</td><td>0.1814</td><td>1.43</td></tr>
             <tr><th scope="row">Qwen-Image-2.0</th><td>0.6110</td><td>0.8659</td><td>18.95</td><td>0.7428</td><td>0.1863</td><td>2.51</td></tr>
-            <tr><th scope="row">InsertFuse</th><td><strong>0.7148</strong></td><td><strong>0.9020</strong></td><td><strong>24.40</strong></td><td>0.8967</td><td><strong>0.0795</strong></td><td>1.39</td></tr>
+            <tr><th scope="row">InsertFuse</th><td><strong>0.7148</strong></td><td><strong>0.9020</strong></td><td><strong>24.40</strong></td><td><u>0.8967</u></td><td><strong>0.0795</strong></td><td><u>1.39</u></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="caption">Table 1 · Bold marks the best score in each column. ↑ Higher is better. ↓ Lower is better.</p>
+      <p class="caption">Table 1 · Bold marks the best score in each column and underline the second best. Each bar runs from the weakest method in its column to the strongest. ↑ Higher is better. ↓ Lower is better.</p>
+      <div class="study-head">
+        <h3>User study</h3>
+        <p>Participants saw seven anonymized results in random order and picked the best one for each criterion.</p>
+      </div>
+      <div id="votes"></div>
       <details>
-        <summary>User study</summary>
-        <p>Participants chose one result per criterion from seven anonymized methods. InsertFuse received 55.4% of the votes for overall quality.</p>
+        <summary>Exact shares</summary>
       <div class="table" id="study" tabindex="0" role="region" aria-label="User study">
         <table aria-label="User study">
           <thead><tr><th>Method</th><th>Reference fidelity (%)</th><th>Insertion quality (%)</th><th>Overall quality (%)</th></tr></thead>
           <tbody>
             <tr><th scope="row">AnyDoor</th><td>1.6</td><td>1.6</td><td>1.6</td></tr>
-            <tr><th scope="row">Insert Anything</th><td>21.2</td><td>17.0</td><td>14.0</td></tr>
-            <tr><th scope="row">A²-Edit</th><td>14.8</td><td>13.2</td><td>18.4</td></tr>
+            <tr><th scope="row">Insert Anything</th><td><u>21.2</u></td><td><u>17.0</u></td><td>14.0</td></tr>
+            <tr><th scope="row">A²-Edit</th><td>14.8</td><td>13.2</td><td><u>18.4</u></td></tr>
             <tr><th scope="row">FLUX.1 Kontext</th><td>1.4</td><td>1.8</td><td>1.8</td></tr>
             <tr><th scope="row">Qwen-Image-Edit-2511</th><td>5.2</td><td>4.8</td><td>5.0</td></tr>
             <tr><th scope="row">Qwen-Image-2.0</th><td>4.0</td><td>3.4</td><td>3.8</td></tr>
@@ -298,11 +475,29 @@
       </details>
     </section>
 
-    <section id="ablation" class="wrap section">
+    <section id="ablation" class="wrap section" data-nav="results">
       <div class="lead">
         <h2>Region-only <em>sampling.</em></h2>
         <div><p>The region-only student takes <strong>8.2 seconds</strong> per sample, compared with 34.3 seconds for the full-image IOPD student. That’s a <strong>4.2× speedup</strong> with a small change in DINO-I, from 0.7160 to 0.7148.</p>
         <p class="caption">Revised manuscript · 40 sampling steps on one H200. The linked arXiv v1 predates this experiment.</p></div>
+      </div>
+      <div class="speed">
+        <div class="lab" id="tokens">
+          <div class="maps">
+            <figure><canvas width="640" height="640"></canvas><figcaption>Full-image student <b>4,096 tokens per step</b></figcaption></figure>
+            <figure><canvas width="640" height="640"></canvas><figcaption>Region-only student <b></b></figcaption></figure>
+          </div>
+          <div class="lab-tools"><div class="scenes" role="group" aria-label="Scene"><button data-scene="cat" aria-pressed="true" aria-label="Cat"><img src="static/gallery/cat-result.webp" alt="" loading="lazy"></button><button data-scene="can" aria-pressed="false" aria-label="Drink can"><img src="static/gallery/can-result.webp" alt="" loading="lazy"></button><button data-scene="dog" aria-pressed="false" aria-label="Retriever"><img src="static/gallery/dog-result.webp" alt="" loading="lazy"></button><button data-scene="redtoy" aria-pressed="false" aria-label="Red toy"><img src="static/gallery/redtoy-result.webp" alt="" loading="lazy"></button></div><p class="caption">Gold tokens are denoised at every step. The rest are encoded once and cached. Counts are for a 1024 × 1024 image.</p></div>
+        </div>
+        <div id="race">
+          <div class="race-head"><h3>Seconds per image</h3><button class="text-link">Replay</button></div>
+          <div class="bars">
+            <div style="--t:42.3"><span>Category expert with Reference CFG</span><i><b></b></i><em>42.3</em></div>
+            <div style="--t:34.3"><span>Full-image student</span><i><b></b></i><em>34.3</em></div>
+            <div class="ours" style="--t:8.2"><span>InsertFuse</span><i><b></b></i><em>8.2</em></div>
+          </div>
+          <p class="caption">40 sampling steps on one H200, played at 10× speed. The bars grow in proportion to the measured times.</p>
+        </div>
       </div>
       <details>
         <summary>Component and sampling ablations</summary>
@@ -315,23 +510,42 @@
             <tr><th scope="row">+ RBFM</th><td>0.6961</td><td>0.8944</td><td>24.06</td><td>0.8887</td><td>0.0848</td><td>1.46</td><td>34.3</td></tr>
             <tr><th scope="row">+ Reference CFG</th><td>0.7076</td><td>0.8999</td><td>23.62</td><td>0.8843</td><td>0.0917</td><td>1.55</td><td>42.3</td></tr>
             <tr><th scope="row">Joint training</th><td>0.6478</td><td>0.8813</td><td>19.36</td><td>0.7894</td><td>0.1746</td><td>1.86</td><td>34.3</td></tr>
-            <tr><th scope="row">IOPD · full image</th><td><strong>0.7160</strong></td><td><strong>0.9022</strong></td><td>24.39</td><td><strong>0.8974</strong></td><td><strong>0.0789</strong></td><td><strong>1.38</strong></td><td>34.3</td></tr>
-            <tr><th scope="row">InsertFuse</th><td>0.7148</td><td>0.9020</td><td><strong>24.40</strong></td><td>0.8967</td><td>0.0795</td><td>1.39</td><td><strong>8.2</strong></td></tr>
+            <tr><th scope="row">IOPD · full image</th><td><strong>0.7160</strong></td><td><strong>0.9022</strong></td><td><u>24.39</u></td><td><strong>0.8974</strong></td><td><strong>0.0789</strong></td><td><strong>1.38</strong></td><td>34.3</td></tr>
+            <tr><th scope="row">InsertFuse</th><td><u>0.7148</u></td><td><u>0.9020</u></td><td><strong>24.40</strong></td><td><u>0.8967</u></td><td><u>0.0795</u></td><td><u>1.39</u></td><td><strong>8.2</strong></td></tr>
           </tbody>
         </table>
       </div>
         <p class="caption">Table 3 · Each of the first three additions is tested independently against the baseline. Times are in seconds per sample.</p>
       </details>
-      <div class="pair">
-        <figure>
-          <a class="zoom" href="static/images/ablation_tagc.webp"><img src="static/images/ablation_tagc.webp" width="1890" height="1974" loading="lazy" alt="Cap alignment with TAGC and bracelet details with region-balanced training"></a>
-          <figcaption>Figure 4 · TAGC improves the fit of the cap. RBFM recovers finer links in the bracelet.</figcaption>
-        </figure>
-        <figure>
-          <a class="zoom" href="static/images/ablation_cfg.webp"><img src="static/images/ablation_cfg.webp" width="1890" height="1541" loading="lazy" alt="Reference guidance on a beanie and expert distillation on a necklace"></a>
-          <figcaption>Figure 5 · Reference CFG helps retain the logo. IOPD preserves the shape of the pendant.</figcaption>
-        </figure>
+      <details>
+        <summary>Other ways to condition on the mask</summary>
+      <div class="table" tabindex="0" role="region" aria-label="Mask conditioning">
+        <table aria-label="Mask conditioning">
+          <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Baseline</th><td>0.6889</td><td>0.8926</td><td>23.47</td><td>0.8819</td><td>0.0941</td><td>1.58</td></tr>
+            <tr><th scope="row">Mask latent concatenation</th><td>0.6924</td><td>0.8938</td><td>23.71</td><td>0.8846</td><td>0.0916</td><td><u>1.54</u></td></tr>
+            <tr><th scope="row">Raw mask injection</th><td><u>0.6956</u></td><td><u>0.8943</u></td><td><u>23.81</u></td><td><u>0.8875</u></td><td><u>0.0891</u></td><td>1.55</td></tr>
+            <tr><th scope="row">TAGC</th><td><strong>0.6972</strong></td><td><strong>0.8949</strong></td><td><strong>23.92</strong></td><td><strong>0.8894</strong></td><td><strong>0.0878</strong></td><td><strong>1.51</strong></td></tr>
+          </tbody>
+        </table>
       </div>
+        <p class="caption">Supplement · Same experts and training setup. Only the way the mask enters the model changes.</p>
+      </details>
+      <details>
+        <summary>Other ways to weight the loss</summary>
+      <div class="table" tabindex="0" role="region" aria-label="Loss weighting">
+        <table aria-label="Loss weighting">
+          <thead><tr><th>Method</th><th>DINO-I ↑</th><th>CLIP-I ↑</th><th>PSNR ↑</th><th>SSIM ↑</th><th>LPIPS ↓</th><th>FID ↓</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Global flow matching</th><td>0.6889</td><td>0.8926</td><td>23.47</td><td>0.8819</td><td>0.0941</td><td><u>1.58</u></td></tr>
+            <tr><th scope="row">Fixed 3 : 1 weights</th><td><u>0.6915</u></td><td><u>0.8930</u></td><td><u>23.51</u></td><td><u>0.8826</u></td><td><u>0.0934</u></td><td>1.59</td></tr>
+            <tr><th scope="row">RBFM</th><td><strong>0.6961</strong></td><td><strong>0.8944</strong></td><td><strong>24.06</strong></td><td><strong>0.8887</strong></td><td><strong>0.0848</strong></td><td><strong>1.46</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+        <p class="caption">Supplement · Fixed weights use the same 3 : 1 ratio as RBFM but share one global average.</p>
+      </details>
     </section>
     <section id="bibtex" class="wrap section">
       <div class="cite"><h2>Cite <em>InsertFuse.</em></h2><button class="button" id="copy" aria-live="polite">Copy BibTeX</button></div>

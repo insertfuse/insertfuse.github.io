@@ -19,7 +19,7 @@ const navLinks = all('nav a');
 function scrollPage() {
   header.classList.toggle('pinned', scrollY > 50);
   const current = sections.findLast(section => section.getBoundingClientRect().top < innerHeight * .4);
-  for (const link of navLinks) link.classList.toggle('active', link.hash === '#' + current?.id);
+  for (const link of navLinks) link.classList.toggle('active', link.hash === '#' + (current?.dataset.nav || current?.id));
 }
 addEventListener('scroll', scrollPage, {passive:true});
 scrollPage();
@@ -27,8 +27,8 @@ scrollPage();
 const gallery = all('.work');
 const path = (key,type) => 'static/gallery/' + key + '-' + type + '.webp';
 const compare = select('#compare');
-const wipe = select('.wipe');
-const handle = select('.wipe input');
+const wipe = compare.querySelector('.wipe');
+const handle = wipe.querySelector('input');
 let current;
 function split(value) {
   handle.value = value;
@@ -42,9 +42,9 @@ function showWork(work) {
   select('#count').textContent = (visible.indexOf(work) + 1) + ' / ' + visible.length;
   select('#category').textContent = category;
   select('.subject img').src = path(key,'ref');
-  select('.before').src = path(key,'source');
-  select('.after').src = select('.compare-footer a').href = path(key,'result');
-  select('.after').alt = work.querySelector('img').alt;
+  wipe.querySelector('.before').src = path(key,'source');
+  wipe.querySelector('.after').src = select('.compare-footer a').href = path(key,'result');
+  wipe.querySelector('.after').alt = work.querySelector('img').alt;
   split(40);
   if (!compare.open) compare.showModal();
 }
@@ -81,7 +81,7 @@ if('IntersectionObserver' in window){
   [...gallery,...sections].forEach(el=>appear.observe(el));
 }
 
-const datasets = document.querySelectorAll('.switch button');
+const datasets = document.querySelectorAll('.datasets button');
 function showDataset(selected) {
   for (const button of datasets) {
     button.setAttribute('aria-pressed', String(button === selected));
