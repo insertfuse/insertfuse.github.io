@@ -25,50 +25,37 @@ A drink can keeps its label in a new setting.
 00:00:24.000 --> 00:00:28.000
 A woman in a gold dress holds sparklers.
 
-00:00:28.000 --> 00:00:32.000
-Qwen2.5-VL and the VAE encode the toy
-and the masked scene.
+00:00:28.000 --> 00:00:31.000
+The masked wrist and the reference bracelet
+enter the insertion model.
 
-00:00:32.000 --> 00:00:36.000
-The transformer combines visual meaning,
-image latents and mask geometry.
+00:00:31.000 --> 00:00:34.500
+The VAE encodes the images. TAGC adds
+mask geometry to the target tokens.
 
-00:00:36.000 --> 00:00:40.000
-TAGC encodes coverage, signed distance
-and proximity to the mask boundary.
+00:00:34.500 --> 00:00:38.000
+The transformer processes the tokens.
+The VAE decodes the result.
 
-00:00:40.000 --> 00:00:44.000
-The geometry encoder adds these features
-directly to the target tokens.
+00:00:38.000 --> 00:00:41.000
+The accessory expert is selected
+from five frozen experts.
 
-00:00:44.000 --> 00:00:50.000
-Each expert averages errors inside and outside
-the mask separately and weights them 3 to 1.
+00:00:41.000 --> 00:00:45.000
+The student progressively denoises
+the bracelet region.
 
-00:00:50.000 --> 00:00:53.000
-The expert compares predictions
-with and without the reference.
+00:00:45.000 --> 00:00:49.000
+The expert sees the full image.
+The student matches it inside the mask.
 
-00:00:53.000 --> 00:00:56.000
-It strengthens the signal inside the mask
-during the early steps.
+00:00:49.000 --> 00:00:52.000
+Only the student runs at inference.
 
-00:00:56.000 --> 00:01:00.000
-Five frozen experts teach one student
-through Insertion On-Policy Distillation.
-
-00:01:00.000 --> 00:01:04.000
-At each student step, the object expert sees
-the full scene and guides the masked region.
-
-00:01:04.000 --> 00:01:10.000
-The student caches fixed context and
-denoises only the selected tokens.
-
-00:01:10.000 --> 00:01:14.000
+00:00:52.000 --> 00:00:56.000
 One model handles animals, people,
 garments, accessories and general objects.
 
-00:01:14.000 --> 00:01:18.000
+00:00:56.000 --> 00:01:00.000
 insertfuse.github.io
 [Music fades]

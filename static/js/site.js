@@ -53,7 +53,7 @@ document.querySelectorAll('.zoom').forEach(link => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     image.src = link.href;
-    image.alt = link.querySelector('img')?.alt || 'All sixteen insertion examples in Figure 1';
+    image.alt = link.querySelector('img')?.alt || link.getAttribute('aria-label') || 'All sixteen insertion examples in Figure 1';
     viewer.classList.remove('large');
     enlarge.textContent = 'Full size';
     dialog.showModal();
@@ -84,9 +84,6 @@ copy.addEventListener('click', async () => {
 const overview = document.querySelector('#overview');
 const chapters = [...document.querySelectorAll('.chapters button')];
 
-const chapterNote = document.querySelector('.chapter-note');
-chapterNote.textContent = chapters[0].dataset.summary;
-
 function playOverview(start) {
   if (start !== undefined) overview.currentTime = start;
   overview.scrollIntoView({block: 'center'});
@@ -111,5 +108,41 @@ overview.addEventListener('timeupdate', () => {
   if (!current || current.hasAttribute('aria-current')) return;
   chapters.forEach(button => button.removeAttribute('aria-current'));
   current.setAttribute('aria-current', 'true');
-  chapterNote.textContent = current.dataset.summary;
 });
+
+const diagram = document.querySelector('#architecture');
+const toggleFigure = document.querySelector('#toggle-figure');
+const figureTime = document.querySelector('#figure-time');
+diagram.controls = false;
+
+function playFigure() {
+  if (diagram.ended) diagram.currentTime = 0;
+  diagram.play().catch(() => {
+    if (diagram.paused) toggleFigure.textContent = 'Play';
+  });
+}
+
+toggleFigure.addEventListener('click', () => {
+  if (diagram.paused) playFigure();
+  else diagram.pause();
+});
+diagram.addEventListener('play', () => { toggleFigure.textContent = 'Pause'; });
+diagram.addEventListener('pause', () => { toggleFigure.textContent = diagram.ended ? 'Replay' : 'Play'; });
+diagram.addEventListener('ended', () => { toggleFigure.textContent = 'Replay'; });
+diagram.addEventListener('timeupdate', () => { figureTime.value = diagram.currentTime; });
+figureTime.addEventListener('input', () => {
+  const time = Number(figureTime.value);
+  diagram.pause();
+  if (diagram.networkState === HTMLMediaElement.NETWORK_EMPTY) diagram.load();
+  diagram.currentTime = time;
+});
+
+// Show the whole figure after one pass. A reader can also scrub it or replay it.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.5) return;
+    observer.disconnect();
+    if (diagram.paused && !diagram.currentTime && overview.paused) playFigure();
+  }, {threshold: 0.5});
+  observer.observe(diagram);
+}
